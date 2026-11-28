@@ -1448,7 +1448,7 @@ const CRY = (() => {
 const APPID = 'ban-do-ho-ngheo';
 const KEY = 'bandoHoNgheo.v1', KEY2 = 'bandoHoNgheo.v2', SKEY = 'bandoHoNgheo.phien', RKEY = 'bandoHoNgheo.nho';
 const TKEY = 'bandoHoNgheo.v3.phien', CKEY = 'bandoHoNgheo.v3.dulieu', OKEY = 'bandoHoNgheo.v3.chogui', PKEY = 'bandoHoNgheo.v3.tuychon', AKEY = 'bandoHoNgheo.v3.maychu', UKEY = 'bandoHoNgheo.v3.ten';
-const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.11.29d';
+const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.11.29e';
 /* Địa chỉ máy chủ Google Apps Script (URL ứng dụng web, kết thúc bằng /exec) */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyQK7MM-eChjDwRAD09XkhV2U31841XXeDTuZT_hC2cjZuji1q0IQLkTVytq6rijuxD/exec';
 const YEAR = new Date().getFullYear();
@@ -1458,6 +1458,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = n => (n == null || n === '' || isNaN(n)) ? '' : Number(n).toLocaleString('vi-VN');
+/* Ô nhập tiền: ô chữ (không dùng ô số vì trên điện thoại ô số hiểu dấu chấm là dấu thập phân → 30.000.000 thành 30) */
+const tienIn = v => { const n = toMoney(v); return n == null || !Number.isFinite(n) ? '' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+const TIEN_ATTR = 'type="text" inputmode="numeric" autocomplete="off" class="money-in"';
 const hasLoc = h => Number.isFinite(h.lat) && Number.isFinite(h.lng);
 const round6 = x => Math.round(x * 1e6) / 1e6;
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -1825,7 +1828,7 @@ function fInput(f, v, at, ro) {
   switch (f.kieu) {
     case 'textarea': inner = `<textarea ${A} rows="3"${ph}>${esc(v ?? '')}</textarea>`; break;
     case 'number': inner = `<input type="number" step="any" inputmode="decimal" ${A} value="${esc(v ?? '')}"${ph}>`; break;
-    case 'money': inner = `<input type="number" min="0" step="1000" inputmode="numeric" ${A} value="${esc(v ?? '')}"${ph || ' placeholder="đồng"'}>`; break;
+    case 'money': inner = `<input ${TIEN_ATTR} ${A} value="${tienIn(v)}"${ph || ' placeholder="đồng"'}>`; break;
     case 'year': inner = `<input type="number" min="1900" max="2100" inputmode="numeric" ${A} value="${esc(v ?? '')}"${ph}>`; break;
     case 'date': inner = `<input type="date" ${A} value="${esc(v ?? '')}">`; break;
     case 'tel': inner = `<input type="tel" ${A} value="${esc(v ?? '')}"${ph}>`; break;
@@ -2722,7 +2725,7 @@ function htRow(x, i) {
     <div class="grid2">
       <label class="f span2"><span>Nội dung hỗ trợ</span><textarea data-ht="noiDung" rows="2" placeholder="Ghi nội dung hỗ trợ, ví dụ: tặng gạo và nhu yếu phẩm; hỗ trợ sửa mái nhà…">${esc(x.noiDung)}</textarea></label>
       <label class="f"><span>Ngày</span><input data-ht="ngay" type="date" value="${esc(x.ngay)}"></label>
-      <label class="f"><span>Trị giá (đồng)</span><input data-ht="giaTri" type="number" min="0" step="1000" inputmode="numeric" value="${x.giaTri ?? ''}"></label>
+      <label class="f"><span>Trị giá (đồng)</span><input data-ht="giaTri" ${TIEN_ATTR} placeholder="Ví dụ: 500.000" value="${tienIn(x.giaTri)}"></label>
       <label class="f span2"><span>Đơn vị / nguồn hỗ trợ</span><input data-ht="donVi" list="dlPhuTrach" value="${esc(x.donVi)}"></label>
     </div></div>`;
 }
@@ -2894,6 +2897,8 @@ async function saveEdit() {
   if (dup) { toast(`Mã hộ “${d.maHo}” đã dùng cho hộ ${dup.chuHo}.`, 'err'); $('#editForm [name=maHo]').focus(); return; }
   const miss = SCHEMA().sec.filter(s => !s.an).flatMap(s => fieldsIn(s.k, d)).find(f => f.bb && !(f.qt && !isAdmin()) && isEmptyVal(d.ext[f.k]));
   if (miss) { toast(`Vui lòng nhập “${miss.ten}”.`, 'err'); const el = $(`#editForm [data-x="${CSS.escape(miss.k)}"],#editForm [data-xm="${CSS.escape(miss.k)}"]`); if (el) el.focus(); return; }
+  { const nho = (d.hoTro || []).filter(x => x.giaTri > 0 && x.giaTri < 1000);
+    if (nho.length && !(await confirmDlg('Số tiền hỗ trợ rất nhỏ', `<p>Lượt “${esc(nho[0].noiDung || '')}” chỉ có <b>${fmt(nho[0].giaTri)} đồng</b>. Có thể bạn gõ thiếu số 0.</p><p>Vẫn lưu?</p>`, 'Vẫn lưu'))) { const el = $('#htList [data-ht=giaTri]'); if (el) el.focus(); return; } }
   const missTV = SCHEMA().tv.filter(f => !f.an && f.bb);
   for (const [i, m] of d.thanhVien.entries()) { if (!m.hoTen) continue; const f = missTV.find(f => isEmptyVal(m.ext[f.k])); if (f) { toast(`Thành viên ${i + 1} (${m.hoTen}): vui lòng nhập “${f.ten}”.`, 'err'); return; } }
   d.thanhVien = d.thanhVien.filter(m => m.hoTen);
@@ -3022,11 +3027,11 @@ async function nvForm(id) {
     <p class="hint" style="margin-top:0">Hỗ trợ không gắn với hộ nào. Trị giá tự cộng vào số tổng ở trang Thống kê${isAdmin() ? ` (cả xã, và ${esc(apl())} được chọn)` : ` của ${esc(apl())} và của cả xã`}.</p>
     <label class="f"><span>Nội dung hỗ trợ</span><textarea name="noiDung" rows="3" maxlength="300" placeholder="Ví dụ: Doanh nghiệp A ủng hộ Quỹ Vì người nghèo; tặng 50 phần quà Tết…">${esc(v.noiDung || '')}</textarea></label>
     <div class="grid2"><label class="f"><span>Ngày</span><input name="ngay" type="date" value="${esc(v.ngay || '')}"></label>
-    <label class="f"><span>Trị giá (đồng)</span><input name="giaTri" type="number" min="0" step="1000" inputmode="numeric" value="${esc(v.giaTri ?? '')}"></label></div>
+    <label class="f"><span>Trị giá (đồng)</span><input name="giaTri" ${TIEN_ATTR} placeholder="Ví dụ: 30.000.000" value="${tienIn(v.giaTri)}"></label></div>
     <label class="f"><span>Đơn vị / nguồn hỗ trợ</span><input name="donVi" list="dlPhuTrach" maxlength="120" value="${esc(v.donVi || '')}"></label>
     ${aps.length === 1 ? `<input type="hidden" name="ap" value="${esc(aps[0])}"><p class="muted small">Thuộc: <b>${esc(apT(aps[0]))}</b></p>`
       : `<label class="f"><span>Thuộc</span><select name="ap">${aps.map(a => `<option value="${esc(a)}" ${a === v.ap ? 'selected' : ''}>${esc(apT(a))}</option>`).join('')}</select></label>`}`; },
-    cur ? 'Lưu' : 'Thêm', x => !String(x.noiDung || '').trim() ? 'Nhập nội dung hỗ trợ.' : !(toMoney(x.giaTri) > 0) ? 'Nhập trị giá.' : !aps.includes(String(x.ap || '')) ? `Chọn ${apl()}.` : '');
+    cur ? 'Lưu' : 'Thêm', x => !String(x.noiDung || '').trim() ? 'Nhập nội dung hỗ trợ.' : !(toMoney(x.giaTri) > 0) ? 'Nhập trị giá.' : toMoney(x.giaTri) < 1000 ? `Trị giá ${fmt(toMoney(x.giaTri))} đồng quá nhỏ — hãy gõ đủ số (ví dụ 30.000.000 cho 30 triệu).` : !aps.includes(String(x.ap || '')) ? `Chọn ${apl()}.` : '');
   if (!r) return;
   const ap = String(r.ap || ''), e = { id: cur ? cur.id : 'ht' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ngay: /^\d{4}-\d{2}-\d{2}$/.test(r.ngay || '') ? r.ngay : '', noiDung: String(r.noiDung).trim().slice(0, 300), donVi: String(r.donVi || '').trim().slice(0, 120), giaTri: Math.round(toMoney(r.giaTri)), by: nvBy(), at: Date.now() };
   const ex = nvRec(ap);
@@ -4668,6 +4673,14 @@ $('#editForm').addEventListener('change', e => {
   if ((t.name === 'loai' || t.dataset.kem !== undefined) && draft && SCHEMA().f.some(f => f.loai.length)) rerenderEdit();   /* hiện/ẩn trường chỉ áp dụng cho một số phân loại */
 });
 $('#editForm').addEventListener('submit', e => e.preventDefault());
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.classList || !t.classList.contains('money-in')) return;
+  const pos = t.selectionStart == null ? t.value.length : t.selectionStart, nd = t.value.slice(0, pos).replace(/\D/g, '').length;
+  const d = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 15), f = d.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (f === t.value) return;
+  t.value = f; let i = 0, c = 0; while (i < f.length && c < nd) { if (f[i] !== '.') c++; i++; }
+  try { t.setSelectionRange(i, i); } catch (er) {}
+}, true);
 /* Điện thoại: đang gõ ở khối Hỗ trợ đã nhận thì ẩn bản đồ cho dễ nhập */
 $('#nvq').addEventListener('focusin', e => { if (!eTyping(e.target) || !matchMedia('(max-width:860px)').matches) return; clearTimeout(ui._nb); document.body.classList.add('n-focus'); clearTimeout(ui._ek); ui._ek = setTimeout(eKeepVisible, 380); });
 $('#nvq').addEventListener('focusout', () => { clearTimeout(ui._nb); ui._nb = setTimeout(() => { const a = document.activeElement; if (eTyping(a) && a.closest('#nvq')) return; if (document.body.classList.contains('n-focus')) { document.body.classList.remove('n-focus'); setTimeout(() => map.invalidateSize(), 80); } }, 300); });
