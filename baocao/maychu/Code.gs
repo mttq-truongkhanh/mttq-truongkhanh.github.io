@@ -1941,7 +1941,14 @@ function trang_(ten) { return bang_().getSheetByName(ten); }
 function maNgauNhien_(n, chuSo) {
   var kt = chuSo ? "0123456789" : "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
   for (var i = 0; i < n; i++) s += kt.charAt(Math.floor(Math.random() * kt.length));
+  if (chuSo && s.charAt(0) === "0") s = String(1 + Math.floor(Math.random() * 9)) + s.slice(1);
   return s;
+}
+function dungMa_(luu, nhap) {
+  var a = String(luu == null ? "" : luu).trim(), b = String(nhap == null ? "" : nhap).trim();
+  if (!a || !b) return false;
+  if (/^\d+$/.test(a) && /^\d+$/.test(b)) return a.replace(/^0+/, "") === b.replace(/^0+/, "");
+  return a.toUpperCase() === b.toUpperCase();
 }
 function cauHinh_() {
   var v = trang_("CAU_HINH").getDataRange().getValues(), c = {};
@@ -1999,12 +2006,12 @@ function doGet(e) {
     if (p.action === "ping") return traVe_({ ok: true, ten: "Robot báo cáo MTTQ xã " + cauHinh_().TEN_XA });
     var c = cauHinh_();
     if (p.action === "layToChuc") {
-      if (!p.org || String(c["MA_" + p.org]) !== String(p.ma)) return traVe_({ ok: false, loi: "Mã nhập liệu không đúng." });
+      if (!p.org || !dungMa_(c["MA_" + p.org], p.ma)) return traVe_({ ok: false, loi: "Mã nhập liệu không đúng." });
       var ky = { loai: p.loai, so: p.so, nam: p.nam }, r = timDong_(kyKey_(ky), p.org);
       return traVe_({ ok: true, ban: r ? r.ban : null });
     }
     if (p.action === "kiemMa") {
-      return traVe_({ ok: !!p.org && String(c["MA_" + p.org]) === String(p.ma) });
+      return traVe_({ ok: !!p.org && dungMa_(c["MA_" + p.org], p.ma) });
     }
     if (p.action === "trangThai") {
       var key = kyKey_({ loai: p.loai, so: p.so, nam: p.nam }), ds = {};
@@ -2012,7 +2019,7 @@ function doGet(e) {
       return traVe_({ ok: true, daGui: ds });
     }
     if (p.action === "layNam") {
-      if (String(c.MA_QUAN_TRI) !== String(p.ma)) return traVe_({ ok: false, loi: "Mã quản trị không đúng." });
+      if (!dungMa_(c.MA_QUAN_TRI, p.ma)) return traVe_({ ok: false, loi: "Mã quản trị không đúng." });
       var nam = Number(p.nam), ra = [];
       docTatCa_().forEach(function (r) { if (Number(r.nam) === nam || Number(r.nam) === nam - 1) ra.push(r.ban); });
       return traVe_({ ok: true, ds: ra, cauHinh: { tenXa: c.TEN_XA, soAp: c.SO_AP, nguoiKy: c.NGUOI_KY, noiNhan: c.NOI_NHAN } });
@@ -2026,7 +2033,7 @@ function doPost(e) {
     var b = JSON.parse(e.postData.contents);
     if (b.action !== "gui") return traVe_({ ok: false, loi: "Yêu cầu không hợp lệ." });
     var c = cauHinh_();
-    if (!TEN_TO_CHUC[b.org] || String(c["MA_" + b.org]) !== String(b.ma)) return traVe_({ ok: false, loi: "Mã nhập liệu không đúng." });
+    if (!TEN_TO_CHUC[b.org] || !dungMa_(c["MA_" + b.org], b.ma)) return traVe_({ ok: false, loi: "Mã nhập liệu không đúng." });
     if (!b.ky || ["thang", "quy", "6thang", "9thang", "nam"].indexOf(b.ky.loai) < 0) return traVe_({ ok: false, loi: "Kỳ báo cáo không hợp lệ." });
     var sach = locSoLieu_(b.org, b.values || {});
     var ban = { app: "ROBOT_BAO_CAO_MTTQ", ver: 1, org: b.org, ky: { loai: b.ky.loai, so: Number(b.ky.so) || 0, nam: Number(b.ky.nam) }, nguoiNhap: String(b.nguoiNhap || "").slice(0, 80), capNhat: new Date().toISOString(), values: sach };
