@@ -1448,7 +1448,7 @@ const CRY = (() => {
 const APPID = 'ban-do-ho-ngheo';
 const KEY = 'bandoHoNgheo.v1', KEY2 = 'bandoHoNgheo.v2', SKEY = 'bandoHoNgheo.phien', RKEY = 'bandoHoNgheo.nho';
 const TKEY = 'bandoHoNgheo.v3.phien', CKEY = 'bandoHoNgheo.v3.dulieu', OKEY = 'bandoHoNgheo.v3.chogui', PKEY = 'bandoHoNgheo.v3.tuychon', AKEY = 'bandoHoNgheo.v3.maychu', UKEY = 'bandoHoNgheo.v3.ten';
-const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.03a';
+const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.03b';
 /* Địa chỉ máy chủ Google Apps Script (URL ứng dụng web, kết thúc bằng /exec) */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzd9TrJk7gnd7A55q9cL_icH7Nj0Ff30bMP8G8ahlq6tvS4hU0vfbB74VTcu9d1mnLR/exec';
 const YEAR = new Date().getFullYear();
@@ -2403,6 +2403,30 @@ function renderExtFilters() {
   box.innerHTML = fs.map(f => { const cur = ui.f.x[f.k] || ''; const opts = locOptions(f); return `<select data-loc="${esc(f.k)}" class="${cur ? 'on' : ''}" aria-label="Lọc theo ${esc(f.ten)}"><option value="">${esc(f.ten)}: tất cả</option>${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`; }).join('');
 }
 function apOrder() { const list = [...S.config.apList]; for (const h of S.households) if (h.ap && !list.includes(h.ap)) list.push(h.ap); return list; }
+/* ----- Mã hộ theo ấp: chữ cái đầu tên ấp + số thứ tự (Ấp Trường Hưng → TH01) -----
+   Chữ đầu mã của từng ấp quản trị viên sửa được, lưu trong cấu trúc (schema.ui.maAp) */
+const apChu = a => norm(String(a || '').replace(/^\s*\d+\s*[.)\-:]?\s*/, '')).replace(/^(ap|khom|thon|xom)\s+/, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+const okPre = v => { v = norm(v).toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z][A-Z0-9]{0,5}$/.test(v) ? v : ''; };
+function maPreMap(extra) {
+  const ov = isObj(SCHEMA().ui.maAp) ? SCHEMA().ui.maAp : {}, aps = [...new Set([...apOrder(), ...(extra || []).filter(Boolean)])], m = {}, used = new Set();
+  aps.forEach(a => { const v = okPre(ov[a]); if (v && !used.has(v)) { m[a] = v; used.add(v); } });
+  aps.forEach(a => {
+    if (m[a]) return; const w = apChu(a); if (!w.length) return;
+    const b0 = w.map(x => x[0]).join(''), b = /^[A-Z]/.test(b0) ? b0 : 'A' + b0, last = w[w.length - 1]; let c = b, i = 1, n = 2;
+    while (used.has(c) && i < last.length) c = b + last.slice(1, ++i);
+    while (used.has(c)) c = b + String.fromCharCode(64 + n++);
+    m[a] = c; used.add(c);
+  });
+  return m;
+}
+/* Bộ cấp số: lấy số lớn nhất đang dùng của từng chữ đầu mã rồi tăng dần */
+function maCap(pool, extra) {
+  const pm = maPreMap(extra), pres = [...new Set(Object.values(pm))], top = {};
+  for (const c of pool || []) { const s = String(c || '').trim().toUpperCase(); for (const p of pres) if (s.startsWith(p) && /^\d+$/.test(s.slice(p.length))) top[p] = Math.max(top[p] || 0, +s.slice(p.length)); }
+  return a => { const p = a && pm[a]; if (!p) return ''; top[p] = (top[p] || 0) + 1; return p + String(top[p]).padStart(2, '0'); };
+}
+const nextMa = a => a ? maCap(S.households.map(h => h.maHo), [a])(a) : '';
+const maPh = a => a ? `Để trống: tự cấp ${nextMa(a)}` : `Để trống: tự cấp theo ${apl()}`;
 const sortHH = arr => { const ord = apOrder(); return arr.slice().sort((a, b) => { const ia = a.ap ? ord.indexOf(a.ap) : 1e9, ib = b.ap ? ord.indexOf(b.ap) : 1e9; return ia - ib || a.chuHo.localeCompare(b.chuHo, 'vi'); }); };
 
 /* ---------- Danh sách ---------- */
@@ -2753,7 +2777,7 @@ const SEC_EDIT = {
     const sh = k => !BH(k), lb = k => esc(BL(k)), ph = k => BF_GOC[k][3] ? ` placeholder="${esc(BF_GOC[k][3])}"` : '';
     return `<div class="grid2">
       <label class="f span2"><span>${lb('chuHo')} <em>*</em></span><input name="chuHo" value="${esc(d.chuHo)}" required></label>
-      <label class="f"><span>${lb('maHo')}</span><input name="maHo" value="${esc(d.maHo)}"${ph('maHo')}></label>
+      <label class="f"><span>${lb('maHo')}</span><input name="maHo" value="${esc(d.maHo)}" placeholder="${esc(maPh(d.ap))}" autocomplete="off"></label>
       <label class="f"><span>${lb('ap')}</span><select name="ap"><option value="">— Chọn ${esc(apl())} —</option>${aps.map(a => `<option ${a === d.ap ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
       <label class="f"><span>${lb('loai')}</span><select name="loai">${loaiOptions(chinhOf(d), kemKeys().length > 0)}</select></label>
       ${sh('namCongNhan') ? `<label class="f"><span>${lb('namCongNhan')}</span><input name="namCongNhan" type="number" min="2000" max="2100" value="${d.namCongNhan ?? ''}"></label>` : ''}
@@ -2895,6 +2919,7 @@ async function saveEdit() {
   if (hasLoc(d) && !inVN(d.lat, d.lng)) { const ok = await confirmDlg('Tọa độ bất thường', 'Tọa độ nằm ngoài lãnh thổ Việt Nam. Có thể bạn đã nhập nhầm thứ tự vĩ độ/kinh độ. Vẫn lưu?', 'Vẫn lưu'); if (!ok) return; }
   const dup = d.maHo && S.households.find(h => h.id !== d.id && norm(h.maHo) === norm(d.maHo));
   if (dup) { toast(`Mã hộ “${d.maHo}” đã dùng cho hộ ${dup.chuHo}.`, 'err'); $('#editForm [name=maHo]').focus(); return; }
+  if (!d.maHo && d.ap) d.maHo = nextMa(d.ap);
   const miss = SCHEMA().sec.filter(s => !s.an).flatMap(s => fieldsIn(s.k, d)).find(f => f.bb && !(f.qt && !isAdmin()) && isEmptyVal(d.ext[f.k]));
   if (miss) { toast(`Vui lòng nhập “${miss.ten}”.`, 'err'); const el = $(`#editForm [data-x="${CSS.escape(miss.k)}"],#editForm [data-xm="${CSS.escape(miss.k)}"]`); if (el) el.focus(); return; }
   { const nho = (d.hoTro || []).filter(x => x.giaTri > 0 && x.giaTri < 1000);
@@ -3222,6 +3247,7 @@ function renderData() {
     ${excelCard}
     <div class="card"><h3>${I('upload')} Nhập từ Excel</h3><p>Nhập danh sách hộ đã có sẵn. Tải <b>file mẫu</b> (1 trang, mỗi người một dòng, dòng chủ hộ ghi thêm thông tin hộ), điền hoặc dán dữ liệu vào đúng cột, rồi chọn file để nhập. Hộ đã có (trùng <b>mã hộ</b>, hoặc trùng họ tên chủ hộ và ${esc(apl())}) sẽ được cập nhật.</p>
       <div class="row gap wrap"><button class="btn" data-act="template">Tải file Excel mẫu</button><button class="btn btn-navy" data-act="import-xlsx">Chọn file Excel để nhập…</button></div></div>
+    ${isAdmin() ? (() => { const pm = maPreMap(), a = apOrder().find(x => /truong hung/.test(norm(x))) || apOrder()[0]; return `<div class="card"><h3>${I('edit')} Mã hộ theo ${esc(apl())}</h3><p>Hộ thêm mới và hộ nhập từ Excel tự được cấp mã = chữ cái đầu tên ${esc(apl())} + số thứ tự${a && pm[a] ? ` (ví dụ ${esc(a)} → <b>${esc(pm[a])}01</b>, ${esc(pm[a])}02…)` : ''}. Bấm nút dưới để sửa chữ đầu mã hoặc đổi mã các hộ đã có sang cách này.</p><button class="btn btn-navy" data-act="ma-ap">Đặt mã hộ theo ${esc(apl())}…</button></div>`; })() : ''}
     <div class="card"><h3>${I('send')} Chuyển dữ liệu từ phiên bản cũ</h3><p>Dữ liệu nhập ở phiên bản trước (lưu riêng trên từng máy) có thể chuyển lên Google Trang tính để mọi người cùng dùng.</p>
       <div class="row gap wrap">${old ? `<button class="btn btn-navy" data-act="migrate-local">Chuyển dữ liệu cũ trên máy này</button>` : ''}${leg && leg.households.length ? `<button class="btn btn-navy" data-act="migrate-legacy">Chuyển ${leg.households.length} hộ (bản đầu tiên) trên máy này</button>` : ''}<button class="btn" data-act="pick-json">Chọn file sao lưu bản cũ…</button></div>
       <p class="muted small" style="margin:8px 0 0">${old ? 'Máy này còn dữ liệu phiên bản cũ — cần mật khẩu cũ để mở.' : 'Máy này không còn dữ liệu phiên bản cũ.'} File sao lưu cũ có tên bắt đầu bằng <code>SaoLuu_HeThong_</code>.</p></div>
@@ -3642,6 +3668,41 @@ async function exportXLSX(list) {
     toast(`Đã xuất ${list.length} hộ ra Excel.`, 'ok');
   } catch (e) { console.error(e); toast('Lỗi khi tạo file Excel: ' + e.message, 'err'); }
 }
+/* ----- Đặt mã hộ theo ấp cho các hộ đã có ----- */
+async function maApDlg() {
+  if (!isAdmin()) return;
+  await sync({ quiet: true, force: true });
+  if (OUT.some(o => !isNvH(o.h))) { toast('Còn hộ đã sửa trên máy chưa gửi lên máy chủ. Chờ có mạng gửi xong rồi làm lại.', 'err'); return; }
+  const aps = apOrder(), pm = maPreMap(), hs = S.households, A = esc(apl());
+  const fmtOk = (h, p) => { const s = String(h.maHo || '').trim().toUpperCase(); return !!p && s.startsWith(p) && /^\d+$/.test(s.slice(p.length)); };
+  const noAp = hs.filter(h => !h.ap).length, vd = aps.find(x => /truong hung/.test(norm(x))) || aps[0];
+  const r = await dialog(`Mã hộ theo ${apl()}`, `<p style="margin-top:0">Mã hộ = <b>chữ cái đầu tên ${A}</b> + số thứ tự${vd && pm[vd] ? `, ví dụ ${esc(vd)} → <b>${esc(pm[vd])}01</b>` : ''}. Hộ thêm mới và hộ nhập từ Excel tự được cấp mã theo cách này. Có thể sửa chữ đầu mã của từng ${A}.</p>
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>${esc(apL())}</th><th>Chữ đầu mã</th><th class="num">Số hộ</th><th class="num">Mã chưa theo ${A}</th></tr></thead><tbody>
+    ${aps.map((a, i) => { const arr = hs.filter(h => h.ap === a); return `<tr><td>${esc(a)}</td><td><input name="p${i}" value="${esc(pm[a] || '')}" maxlength="6" autocomplete="off" autocapitalize="characters" style="width:84px;text-transform:uppercase;padding:4px 6px"></td><td class="num">${arr.length}</td><td class="num">${arr.filter(h => !fmtOk(h, pm[a])).length}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <label class="chk mt8" style="align-items:flex-start"><input type="radio" name="cach" value="thieu" checked style="margin-top:3px"> Chỉ đổi các hộ chưa có mã hoặc mã chưa theo ${A} — mã đã đúng giữ nguyên</label>
+    <label class="chk mt8" style="align-items:flex-start"><input type="radio" name="cach" value="lai" style="margin-top:3px"> Đánh số lại toàn bộ từ 01 trong từng ${A}</label>
+    ${noAp ? `<p class="muted small">${noAp} hộ chưa chọn ${A} nên chưa cấp mã theo ${A} được.</p>` : ''}`,
+    [{ label: 'Hủy', value: null }, { label: 'Xem trước', cls: 'btn-navy', value: b => readForm(b) }], { wide: true });
+  if (!r) return;
+  const ov = {}, by = {}; let bad = '';
+  aps.forEach((a, i) => { const v = okPre(r['p' + i]); if (!v) bad = bad || `“${a}” chưa có chữ đầu mã hợp lệ`; else if (by[v]) bad = bad || `“${a}” trùng chữ đầu mã ${v} với “${by[v]}”`; else { by[v] = a; ov[a] = v; } });
+  if (bad) { toast(`${bad}. Chỉ dùng chữ cái không dấu (có thể thêm số), mỗi ${apl()} một chữ đầu mã riêng.`, 'err'); return; }
+  const cur = isObj(SCHEMA().ui.maAp) ? SCHEMA().ui.maAp : {};
+  if (aps.some(a => cur[a] !== ov[a])) { const sc = clone(SCHEMA()); sc.ui.maAp = ov; if (!(await quickSchema(sc))) return; }
+  /* lập danh sách đổi mã */
+  const lai = r.cach === 'lai', ord = (x, y) => { const a = String(x.maHo || ''), b = String(y.maHo || ''); return (!a) - (!b) || a.localeCompare(b, 'vi', { numeric: true }) || x.chuHo.localeCompare(y.chuHo, 'vi'); };
+  const hs2 = S.households, keep = hs2.filter(h => !h.ap || (!lai && fmtOk(h, ov[h.ap]))), taken = new Set(keep.map(h => String(h.maHo || '').trim().toUpperCase()).filter(Boolean)), top = {};
+  for (const c of taken) for (const p of Object.values(ov)) if (c.startsWith(p) && /^\d+$/.test(c.slice(p.length))) top[p] = Math.max(top[p] || 0, +c.slice(p.length));
+  const doi = [];
+  aps.forEach(a => { const p = ov[a]; hs2.filter(h => h.ap === a && !keep.includes(h)).sort(ord).forEach(h => { let c; do { top[p] = (top[p] || 0) + 1; c = p + String(top[p]).padStart(2, '0'); } while (taken.has(c)); taken.add(c); if (c !== String(h.maHo || '').trim().toUpperCase()) doi.push([h, c]); }); });
+  if (!doi.length) { toast(`Tất cả hộ đã có mã theo ${apl()}.`, 'ok'); renderAll(); return; }
+  const ok = await confirmDlg(`Đổi mã ${doi.length} hộ?`, `<p>Sẽ đổi mã <b>${doi.length}</b> hộ, ví dụ:</p><div style="max-height:240px;overflow:auto"><table class="tbl"><tbody>${doi.slice(0, 30).map(([h, c]) => `<tr><td>${esc(h.maHo || '(chưa có)')} → <b>${esc(c)}</b></td><td>${esc(h.chuHo)}</td><td class="muted">${esc(h.ap)}</td></tr>`).join('')}${doi.length > 30 ? `<tr><td colspan="3" class="muted">… và ${doi.length - 30} hộ khác</td></tr>` : ''}</tbody></table></div><p class="muted small">Mã cũ không còn dùng để tìm hộ. Nếu đã in giấy tờ có mã cũ, nên in lại.</p>`, `Đổi mã ${doi.length} hộ`);
+  if (!ok) return;
+  const now = Date.now(), up = doi.map(([h, c]) => Object.assign(clone(h), { maHo: c, updatedAt: now }));
+  await sendBulk(up, [], `Đổi mã hộ theo ${apl()}`);
+  renderAll(); toast(`Đã đổi mã ${up.length} hộ theo ${apl()}.`, 'ok');
+}
 /* ----- Biểu mẫu nhập danh sách: 1 trang duy nhất, mỗi người một dòng; dòng chủ hộ ghi thêm thông tin hộ ----- */
 const VD_TEN = ['Nguyễn Văn A', 'Trần Thị B', 'Nguyễn Văn C', 'Lê Thị D'];
 function colsOne() {
@@ -3679,7 +3740,7 @@ async function buildTemplate() {
   line(1, `DANH SÁCH HỘ GIA ĐÌNH (biểu mẫu nhập vào ứng dụng “${tenBD()}”)`, { bold: true, size: 14, color: { argb: NAVY } }, 26);
   [`• Mỗi người một dòng. Dòng đầu của mỗi hộ là chủ hộ: ghi STT hộ, chọn quan hệ “Chủ hộ” và điền phần THÔNG TIN HỘ (các cột nền xanh).`,
    `• Vợ, chồng, con… ghi ngay các dòng dưới chủ hộ: chỉ cần họ tên, quan hệ, năm sinh, giới tính; để trống phần THÔNG TIN HỘ.`,
-   `• Ô có nút ▼ thì bấm để chọn. Mã hộ để trống thì ứng dụng tự cấp. Không cần ghi tọa độ: cán bộ ${apl()} đến nhà bấm “Định vị tại đây”.`,
+   `• Ô có nút ▼ thì bấm để chọn. Mã hộ để trống thì ứng dụng tự cấp theo ${apl()}${(() => { const a = S.config.apList[0], p = a && maPreMap()[a]; return p ? ` (ví dụ ${a} → ${p}01)` : ''; })()}. Không cần ghi tọa độ: cán bộ ${apl()} đến nhà bấm “Định vị tại đây”.`,
    `• Các dòng chữ xám nghiêng là ví dụ — xóa đi hoặc để nguyên đều được, ứng dụng tự bỏ qua. Mỗi ${apl()} có thể lập một file riêng.`
   ].forEach((t, i) => line(2 + i, t, { color: { argb: 'FF333333' } }));
   /* dòng nhóm cột */
@@ -3823,6 +3884,7 @@ async function applyImport(incoming, source) {
     if (ex) { const m = Object.assign(clone(ex), h, { id: ex.id, maHo: h.maHo || ex.maHo, createdAt: ex.createdAt, createdBy: ex.createdBy, createdById: ex.createdById, thanhVien: h._noTV ? ex.thanhVien : h.thanhVien, hoTro: h._noHT ? ex.hoTro : h.hoTro, lat: hasLoc(h) ? h.lat : ex.lat, lng: hasLoc(h) ? h.lng : ex.lng, ext: Object.assign({}, ex.ext, h.ext), sample: false }); up.push(stampHH(m)); }
     else { if (S.households.some(x => x.id === h.id)) h.id = uid(); up.push(stampHH(h)); }
   }
+  { const cap = maCap([...(mode === 'replace' ? [] : S.households.map(h => h.maHo)), ...up.map(h => h.maHo)], up.map(h => h.ap)); up.forEach(h => { if (!h.maHo && h.ap) h.maHo = cap(h.ap); }); }
   const aps = [...new Set(incoming.map(h => h.ap).filter(a => a && !S.config.apList.includes(a)))];
   const r = await sendBulk(up, mode === 'replace' ? S.households.map(h => h.id) : [], `${source}${mode === 'replace' ? ' (thay thế)' : ''}`, aps);
   ui.selId = null; renderAll(); showView(ui.tab === 'data' ? 'data' : 'list');
@@ -4699,6 +4761,7 @@ async function onAct(act, el, e) {
     case 'template': if (isAdmin()) await exportTemplate(); break;
     case 'pick-json': $('#fileJson').click(); break;
     case 'import-xlsx': if (isAdmin()) $('#fileXlsx').click(); break;
+    case 'ma-ap': await maApDlg(); break;
     case 'migrate-local': if (isAdmin()) await migrateLocal(); break;
     case 'migrate-legacy': if (isAdmin()) await migrateLegacy(); break;
     case 'wipe': {
@@ -4807,6 +4870,7 @@ document.addEventListener('input', e => {
 $('#nvq').addEventListener('focusin', e => { if (!eTyping(e.target) || !matchMedia('(max-width:860px)').matches) return; clearTimeout(ui._nb); document.body.classList.add('n-focus'); clearTimeout(ui._ek); ui._ek = setTimeout(eKeepVisible, 380); });
 $('#nvq').addEventListener('focusout', () => { clearTimeout(ui._nb); ui._nb = setTimeout(() => { const a = document.activeElement; if (eTyping(a) && a.closest('#nvq')) return; if (document.body.classList.contains('n-focus')) { document.body.classList.remove('n-focus'); setTimeout(() => map.invalidateSize(), 80); } }, 300); });
 if (window.ResizeObserver) new ResizeObserver(() => { const c = map.getContainer(); if (c.offsetHeight > 0 && c.offsetWidth > 0) { map.invalidateSize(); if (ui.fitLater) fitAll(); } }).observe(map.getContainer());
+document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('#editForm select[name=ap]')) { const i = $('#editForm [name=maHo]'); if (i) i.placeholder = maPh(t.value); } });
 /* Điện thoại: đang gõ trong biểu mẫu thì ẩn bản đồ, đưa ô đang nhập lên chỗ dễ thấy (không bị bàn phím che) */
 const eTyping = t => !!(t && t.matches && t.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=date]):not([type=hidden])'));
 function eKeepVisible() {
