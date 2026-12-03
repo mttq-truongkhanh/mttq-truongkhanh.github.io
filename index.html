@@ -1448,7 +1448,7 @@ const CRY = (() => {
 const APPID = 'ban-do-ho-ngheo';
 const KEY = 'bandoHoNgheo.v1', KEY2 = 'bandoHoNgheo.v2', SKEY = 'bandoHoNgheo.phien', RKEY = 'bandoHoNgheo.nho';
 const TKEY = 'bandoHoNgheo.v3.phien', CKEY = 'bandoHoNgheo.v3.dulieu', OKEY = 'bandoHoNgheo.v3.chogui', PKEY = 'bandoHoNgheo.v3.tuychon', AKEY = 'bandoHoNgheo.v3.maychu', UKEY = 'bandoHoNgheo.v3.ten';
-const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.02a';
+const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.03a';
 /* Địa chỉ máy chủ Google Apps Script (URL ứng dụng web, kết thúc bằng /exec) */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzd9TrJk7gnd7A55q9cL_icH7Nj0Ff30bMP8G8ahlq6tvS4hU0vfbB74VTcu9d1mnLR/exec';
 const YEAR = new Date().getFullYear();
@@ -3220,7 +3220,7 @@ function renderData() {
       <p class="muted small" style="margin:8px 0 0">Không sửa tay các trang <b>HoNgheo</b>, <b>TaiKhoan</b> — mọi thay đổi làm trong ứng dụng.</p></div>
     ${syncCard}
     ${excelCard}
-    <div class="card"><h3>${I('upload')} Nhập từ Excel</h3><p>Nhập danh sách hộ đã có sẵn. Tải <b>file mẫu</b>, dán dữ liệu vào đúng cột (giữ nguyên dòng tiêu đề), rồi chọn file để nhập. Hộ trùng <b>mã hộ</b> sẽ được cập nhật.</p>
+    <div class="card"><h3>${I('upload')} Nhập từ Excel</h3><p>Nhập danh sách hộ đã có sẵn. Tải <b>file mẫu</b> (1 trang, mỗi người một dòng, dòng chủ hộ ghi thêm thông tin hộ), điền hoặc dán dữ liệu vào đúng cột, rồi chọn file để nhập. Hộ đã có (trùng <b>mã hộ</b>, hoặc trùng họ tên chủ hộ và ${esc(apl())}) sẽ được cập nhật.</p>
       <div class="row gap wrap"><button class="btn" data-act="template">Tải file Excel mẫu</button><button class="btn btn-navy" data-act="import-xlsx">Chọn file Excel để nhập…</button></div></div>
     <div class="card"><h3>${I('send')} Chuyển dữ liệu từ phiên bản cũ</h3><p>Dữ liệu nhập ở phiên bản trước (lưu riêng trên từng máy) có thể chuyển lên Google Trang tính để mọi người cùng dùng.</p>
       <div class="row gap wrap">${old ? `<button class="btn btn-navy" data-act="migrate-local">Chuyển dữ liệu cũ trên máy này</button>` : ''}${leg && leg.households.length ? `<button class="btn btn-navy" data-act="migrate-legacy">Chuyển ${leg.households.length} hộ (bản đầu tiên) trên máy này</button>` : ''}<button class="btn" data-act="pick-json">Chọn file sao lưu bản cũ…</button></div>
@@ -3537,7 +3537,14 @@ function mapTv() {
   m[hdrKey(BL('maHo'))] = 'maHo';
   return m;
 }
-function matchHdr(text, mp) { const k = hdrKey(text); if (!k) return null; if (mp[k]) return mp[k]; for (const key of Object.keys(mp)) if (key.length > 3 && !mp[key].startsWith('x:') && k.startsWith(key)) return mp[key]; return null; }
+function matchHdr(text, mp) { const k = hdrKey(text); if (!k) return null; if (mp[k]) return mp[k]; for (const key of Object.keys(mp)) if (key.length > 3 && !/^m?x:/.test(mp[key]) && k.startsWith(key)) return mp[key]; return null; }
+/* Bảng đối chiếu cho biểu mẫu 1 trang: cột của hộ giữ nguyên khóa, cột của từng người thêm tiền tố 'm:' (trường bổ sung 'mx:') */
+function mapOne() {
+  const m = mapHo(), t = mapTv();
+  for (const [k, v] of Object.entries(t)) if (!(k in m) && v !== 'maHo') m[k] = v.startsWith('x:') ? 'mx:' + v.slice(2) : 'm:' + v;
+  m['stt'] = 'stt'; m['stt ho'] = 'stt';
+  return m;
+}
 function hoRow(h, i) {
   const th = thieuHutCur(h);
   const r = { stt: i + 1, maHo: h.maHo, chuHo: h.chuHo, ap: h.ap, diaChi: h.diaChi, loai: loaiTen(h.loai), namCongNhan: h.namCongNhan, nk: h.thanhVien.length, dienThoai: h.dienThoai, thuNhap: h.thuNhap, soTH: th.length, thieuHut: th.map(chiSoTen).join('; '), nguyenNhan: h.nguyenNhan.join('; '), nhuCau: h.nhuCau.join('; '), phuTrach: h.phuTrach, lat: h.lat, lng: h.lng, link: hasLoc(h) ? { text: 'Mở bản đồ', hyperlink: viewLink(h) } : '', ghiChu: h.ghiChu, updatedBy: ngCapNhat(h).ten, updatedAtTxt: dt(ngCapNhat(h).at) };
@@ -3635,12 +3642,88 @@ async function exportXLSX(list) {
     toast(`Đã xuất ${list.length} hộ ra Excel.`, 'ok');
   } catch (e) { console.error(e); toast('Lỗi khi tạo file Excel: ' + e.message, 'err'); }
 }
+/* ----- Biểu mẫu nhập danh sách: 1 trang duy nhất, mỗi người một dòng; dòng chủ hộ ghi thêm thông tin hộ ----- */
+const VD_TEN = ['Nguyễn Văn A', 'Trần Thị B', 'Nguyễn Văn C', 'Lê Thị D'];
+function colsOne() {
+  const s = SCHEMA(), p = [[TL('hoTen'), 'm:hoTen', 26]], h = [[apL(), 'ap', 16]];
+  if (!TH('quanHe')) p.push([TL('quanHe'), 'm:quanHe', 14]);
+  if (!TH('namSinh')) p.push([TL('namSinh'), 'm:namSinh', 9]);
+  if (!TH('gioiTinh')) p.push([TL('gioiTinh'), 'm:gioiTinh', 9]);
+  if (!TH('danToc')) p.push([TL('danToc'), 'm:danToc', 10]);
+  if (!TH('cccd')) p.push(['Số CCCD', 'm:cccd', 16]);
+  if (!TH('ngheNghiep')) p.push([TL('ngheNghiep'), 'm:ngheNghiep', 20]);
+  if (!TH('khuyetTat')) p.push(['Khuyết tật', 'm:khuyetTat', 10]);
+  if (!TH('bhyt')) p.push(['Có BHYT', 'm:bhyt', 9]);
+  s.tv.filter(f => !f.an && f.xl).forEach(f => p.push([f.ten, 'mx:' + f.k, xw(f.ten), f]));
+  if (!BH('diaChi')) h.push([BL('diaChi'), 'diaChi', 22]);
+  h.push([BL('loai'), 'loai', 16]);
+  kemKeys().filter(k => !LOAI[k].an).forEach(k => h.push([loaiTen(k), 'kem:' + k, xw(loaiTen(k))]));
+  if (!BH('namCongNhan')) h.push([BL('namCongNhan'), 'namCongNhan', 10]);
+  if (!BH('dienThoai')) h.push([BL('dienThoai'), 'dienThoai', 13]);
+  if (!BH('phuTrach')) h.push([BL('phuTrach'), 'phuTrach', 22]);
+  if (!SECH('nguyennhan')) h.push([SECT('nguyennhan'), 'nguyenNhan', 28]);
+  s.f.filter(f => !f.an && f.xl && f.kieu !== 'anh' && !isMoTaNha(f)).forEach(f => h.push([f.ten, 'x:' + f.k, xw(f.ten), f]));
+  if (!SECH('ghichu')) h.push([SECT('ghichu'), 'ghiChu', 24]);
+  h.push([BL('maHo'), 'maHo', 11]);
+  return { p, h };
+}
+async function buildTemplate() {
+  const wb = new ExcelJS.Workbook(); wb.creator = S.config.donVi; wb.created = new Date();
+  const ws = wb.addWorksheet('DanhSachHo');
+  const { p, h } = colsOne(), cols = [['STT hộ', 'stt', 7], ...p, ...h], N = cols.length, P1 = 2, P2 = 1 + p.length, H1 = P2 + 1;
+  const HR = 7, NR = 1000, W = Math.min(N, 9), TNR = 'Times New Roman';
+  ws.columns = cols.map(([, k, w]) => ({ key: k, width: w }));
+  const NAVY = 'FF14213D', TEAL = 'FF0F766E', TINT = 'FFEFF8F4', bd = { style: 'thin', color: { argb: 'FFBFC5CE' } }, box = { top: bd, left: bd, bottom: bd, right: bd };
+  const fill = c => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } });
+  const line = (r, text, font, ht) => { ws.mergeCells(r, 1, r, W); const c = ws.getCell(r, 1); c.value = text; c.font = Object.assign({ name: TNR, size: 11 }, font || {}); c.alignment = { wrapText: true, vertical: 'middle' }; ws.getRow(r).height = ht || 30; };
+  line(1, `DANH SÁCH HỘ GIA ĐÌNH (biểu mẫu nhập vào ứng dụng “${tenBD()}”)`, { bold: true, size: 14, color: { argb: NAVY } }, 26);
+  [`• Mỗi người một dòng. Dòng đầu của mỗi hộ là chủ hộ: ghi STT hộ, chọn quan hệ “Chủ hộ” và điền phần THÔNG TIN HỘ (các cột nền xanh).`,
+   `• Vợ, chồng, con… ghi ngay các dòng dưới chủ hộ: chỉ cần họ tên, quan hệ, năm sinh, giới tính; để trống phần THÔNG TIN HỘ.`,
+   `• Ô có nút ▼ thì bấm để chọn. Mã hộ để trống thì ứng dụng tự cấp. Không cần ghi tọa độ: cán bộ ${apl()} đến nhà bấm “Định vị tại đây”.`,
+   `• Các dòng chữ xám nghiêng là ví dụ — xóa đi hoặc để nguyên đều được, ứng dụng tự bỏ qua. Mỗi ${apl()} có thể lập một file riêng.`
+  ].forEach((t, i) => line(2 + i, t, { color: { argb: 'FF333333' } }));
+  /* dòng nhóm cột */
+  const grp = (c1, c2, text, color) => { if (c2 > c1) ws.mergeCells(6, c1, 6, c2); const c = ws.getCell(6, c1); c.value = text; c.font = { name: TNR, size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; for (let j = c1; j <= c2; j++) { ws.getCell(6, j).fill = fill(color); ws.getCell(6, j).border = box; } };
+  grp(1, 1, '', TEAL); grp(P1, P2, 'NGƯỜI TRONG HỘ — mỗi người một dòng', NAVY); grp(H1, N, 'THÔNG TIN HỘ — chỉ ghi ở dòng chủ hộ', TEAL); ws.getRow(6).height = 22;
+  const hr = ws.getRow(HR); hr.height = 44;
+  cols.forEach(([t], i) => { const c = hr.getCell(i + 1); c.value = t; c.font = { name: TNR, size: 11.5, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(i + 1 >= P1 && i + 1 <= P2 ? NAVY : TEAL); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = box; });
+  /* dòng ví dụ */
+  const ap0 = S.config.apList[0] || 'Ấp Phố', ap1 = S.config.apList[1] || ap0, kem0 = kemKeys().filter(k => !LOAI[k].an)[0];
+  const vd = [
+    { stt: 'Ví dụ', 'm:hoTen': VD_TEN[0], 'm:quanHe': 'Chủ hộ', 'm:namSinh': 1970, 'm:gioiTinh': 'Nam', 'm:danToc': 'Kinh', 'm:ngheNghiep': 'Làm thuê', ap: ap0, diaChi: 'Tổ 1', loai: loaiTen('ngheo'), namCongNhan: YEAR, phuTrach: 'Hội Nông dân xã' },
+    { 'm:hoTen': VD_TEN[1], 'm:quanHe': 'Vợ', 'm:namSinh': 1974, 'm:gioiTinh': 'Nữ', 'm:danToc': 'Kinh', 'm:ngheNghiep': 'Nội trợ' },
+    { 'm:hoTen': VD_TEN[2], 'm:quanHe': 'Con', 'm:namSinh': 2010, 'm:gioiTinh': 'Nam', 'm:danToc': 'Kinh', 'm:ngheNghiep': 'Học sinh' },
+    Object.assign({ stt: 'Ví dụ', 'm:hoTen': VD_TEN[3], 'm:quanHe': 'Chủ hộ', 'm:namSinh': 1958, 'm:gioiTinh': 'Nữ', 'm:danToc': 'Kinh', 'm:ngheNghiep': 'Hết tuổi lao động', ap: ap1, diaChi: 'Tổ 4', loai: loaiTen(LOAI.canngheo ? 'canngheo' : 'ngheo'), namCongNhan: YEAR }, kem0 ? { ['kem:' + kem0]: 'Có' } : {})
+  ];
+  const keys = cols.map(c => c[1]), isH = j => j === 1 || j >= H1;
+  for (let r = HR + 1; r <= HR + NR; r++) {
+    const row = ws.getRow(r), v = vd[r - HR - 1];
+    keys.forEach((k, i) => { const c = row.getCell(i + 1); if (v && v[k] != null) c.value = v[k]; c.border = box; c.font = v ? { name: TNR, size: 12, italic: true, color: { argb: 'FF8A8F98' } } : { name: TNR, size: 12 }; c.alignment = { vertical: 'top', wrapText: true }; if (isH(i + 1)) c.fill = fill(TINT); });
+  }
+  /* cột chữ: giữ số 0 ở đầu */
+  cols.forEach(([, k, , f]) => { if (['m:cccd', 'dienThoai', 'maHo'].includes(k) || (f && f.kieu === 'tel')) ws.getColumn(k).numFmt = '@'; });
+  /* nút ▼ chọn trong danh sách (danh sách ngắn mới gắn được) */
+  const ds = SCHEMA().ds, lst = vals => { vals = [...new Set((vals || []).map(x => String(x).trim()).filter(Boolean))]; if (!vals.length || vals.some(x => /[,"]/.test(x))) return null; const f = '"' + vals.join(',') + '"'; return f.length <= 255 ? f : null; };
+  const dv = (k, vals, strict) => { const f = lst(vals); if (!f) return; const j = keys.indexOf(k) + 1; if (!j) return;
+    const o = { type: 'list', allowBlank: true, formulae: [f], showInputMessage: false, showErrorMessage: !!strict };
+    if (strict) Object.assign(o, { errorStyle: 'stop', errorTitle: 'Chưa đúng', error: 'Bấm nút ▼ để chọn trong danh sách.' });
+    const L = ws.getColumn(j).letter; ws.dataValidations.add(`${L}${HR + 1}:${L}${HR + NR}`, o); };   /* gắn một lần cho cả cột, tránh vùng chồng nhau */
+  dv('m:quanHe', ds.quanHe); dv('m:gioiTinh', ['Nam', 'Nữ'], true); dv('m:danToc', ds.danToc); dv('m:ngheNghiep', ds.nghe);
+  dv('m:khuyetTat', ['Có']); dv('m:bhyt', ['Có', 'Không']);
+  dv('ap', S.config.apList, true); dv('loai', Object.keys(LOAI).filter(k => !LOAI[k].an && !isKem(k)).map(loaiTen), true);
+  kemKeys().forEach(k => dv('kem:' + k, ['Có'])); if (!BH('phuTrach')) dv('phuTrach', ds.phuTrach);
+  cols.forEach(([, k, , f]) => { if (!f) return; if (f.kieu === 'select') dv(k, f.opts); else if (f.kieu === 'bool') dv(k, ['Có']); });
+  ws.views = [{ state: 'frozen', xSplit: 2, ySplit: HR, topLeftCell: 'C' + (HR + 1), activeCell: 'B' + (HR + 1) }];
+  ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: `6:${HR}`, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 } };
+  return wb;
+}
 async function exportTemplate() {
-  const ex = sanitizeHH({ maHo: 'H0001', chuHo: 'Nguyễn Văn A', ap: S.config.apList[0] || 'Ấp Phố', diaChi: 'Tổ 1', loai: 'ngheo', namCongNhan: YEAR, thuNhap: 1200, thieuHut: ['vieclam','bhyt','chatluongnha'], nguyenNhan: ['Thiếu vốn sản xuất'], nhuCau: ['Vay vốn ưu đãi'], phuTrach: 'Hội Nông dân xã', lat: 9.69, lng: 106.03,
-    thanhVien: [{ hoTen: 'Nguyễn Văn A', namSinh: 1970, gioiTinh: 'Nam', quanHe: 'Chủ hộ', danToc: 'Kinh', ngheNghiep: 'Làm thuê' }, { hoTen: 'Trần Thị B', namSinh: 1974, gioiTinh: 'Nữ', quanHe: 'Vợ', danToc: 'Kinh', ngheNghiep: 'Nội trợ' }],
-    hoTro: [{ ngay: `${YEAR}-01-20`, noiDung: 'Quà Tết', donVi: 'Ủy ban MTTQ xã', giaTri: 500000 }] });
-  const wb = await buildWorkbook([ex], { template: true });
-  download(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Mau_NhapDanhSach_HoNgheo.xlsx');
+  if (!window.ExcelJS) { toast('Không tải được thư viện Excel.', 'err'); return; }
+  try {
+    const wb = await buildTemplate();
+    download(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Mau_DanhSachHo_${slugXa()}.xlsx`);
+    toast('Đã tải file mẫu (1 trang). Gửi cho cán bộ điền, xong gửi lại để nhập.', 'ok');
+  } catch (e) { console.error(e); toast('Lỗi khi tạo file mẫu: ' + e.message, 'err'); }
 }
 function cellVal(v) {
   if (v == null) return '';
@@ -3668,28 +3751,67 @@ function sheetRows(ws, mp) {
 const findWs = (wb, names) => wb.worksheets.find(w => names.includes(hdrKey(w.name).replace(/ /g, '')));
 async function readExcel(file) {
   const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-  const wsHo = findWs(wb, ['danhsachho','dsho','danhsach']) || wb.worksheets[0];
-  const rows = sheetRows(wsHo, mapHo());
-  if (!rows) throw new Error('Không tìm thấy dòng tiêu đề (cần ít nhất các cột “Mã hộ”, “Chủ hộ”, “Ấp”…). Hãy dùng file mẫu.');
+  const wsHo = findWs(wb, ['danhsachho','dsho','danhsach']) || wb.worksheets.find(w => w.state !== 'hidden' && w.state !== 'veryHidden') || wb.worksheets[0];
+  const rows = sheetRows(wsHo, mapOne());
+  if (!rows) throw new Error('Không tìm thấy dòng tiêu đề (cần ít nhất các cột “Họ và tên”, “Ấp”, “Phân loại”…). Hãy dùng file mẫu.');
   const grp = arr => { const g = {}; (arr || []).forEach(o => { const k = norm(o.maHo); if (!k) return; (g[k] = g[k] || []).push(o); }); return g; };
   /* tách các cột trường bổ sung ('x:<mã>') vào ext */
   const takeExt = o => { const e = {}; for (const k of Object.keys(o)) if (k.startsWith('x:')) { e[k.slice(2)] = o[k]; delete o[k]; } o.ext = e; return o; };
-  const tvG = grp((sheetRows(findWs(wb, ['thanhvien','nhankhau']), mapTv()) || []).map(takeExt)), htG = grp(sheetRows(findWs(wb, ['hotro']), MAP_HT));
-  return rows.filter(o => o.chuHo).map(o => {
+  const wsTv = findWs(wb, ['thanhvien','nhankhau']);
+  const tvG = grp(((wsTv && wsTv !== wsHo && sheetRows(wsTv, mapTv())) || []).map(takeExt)), htG = grp(sheetRows(findWs(wb, ['hotro']), MAP_HT));
+  const mkHH = (o, tv) => {
     const k = norm(o.maHo); takeExt(o);
     { const kk = Object.keys(o).filter(x => x.startsWith('kem:')), on = kk.filter(x => toBool(o[x], false)).map(x => x.slice(4)); kk.forEach(x => delete o[x]); if (on.length) { o.ext[KEM_X] = on; if (!String(o.loai ?? '').trim()) o.loai = on[0]; } }
-    const h = sanitizeHH(Object.assign({}, o, { id: undefined, maHo: o.maHo == null ? '' : String(o.maHo), thieuHut: parseThieuHut(o.thieuHut), thanhVien: tvG[k] || [], hoTro: htG[k] || [] }));
-    h._noTV = !tvG[k]; h._noHT = !htG[k];
+    const h = sanitizeHH(Object.assign({}, o, { id: undefined, maHo: o.maHo == null ? '' : String(o.maHo), thieuHut: parseThieuHut(o.thieuHut), thanhVien: (tv && tv.length ? tv : tvG[k]) || [], hoTro: htG[k] || [] }));
+    h._noTV = !(tv && tv.length) && !tvG[k]; h._noHT = !htG[k];
     return h;
-  });
+  };
+  /* File cũ: mỗi dòng một hộ, thành viên ở trang ThanhVien */
+  if (!rows.some(o => o['m:hoTen'] != null)) { const out = rows.filter(o => o.chuHo).map(o => { for (const x of Object.keys(o)) if (/^mx?:|^stt$/.test(x)) delete o[x]; return mkHH(o, null); }); out.skipVD = 0; return out; }
+  /* Biểu mẫu 1 trang: mỗi người một dòng; dòng chủ hộ mở đầu một hộ mới */
+  const isCH = o => norm(o['m:quanHe']) === 'chu ho', anyCH = rows.some(isCH), sig = rows.some(o => o.stt != null || o.loai != null);
+  const VDN = new Set(VD_TEN.map(norm)), isVD = o => /^vi du/.test(norm(o.stt)) && VDN.has(norm(o['m:hoTen'] ?? o.chuHo));
+  const gs = [], byMa = {}; let cur = null;
+  for (const o of rows) {
+    const ma = norm(o.maHo);
+    if (ma && byMa[ma]) { cur = byMa[ma]; cur.rows.push(o); continue; }
+    const st = !cur || isCH(o) || (ma && cur.ma && ma !== cur.ma) || (o.chuHo != null && cur.ch != null && norm(o.chuHo) !== cur.ch)
+      || (anyCH ? (o['m:quanHe'] == null && o.stt != null && (o.loai != null || o.ap != null)) : (sig ? (o.stt != null || o.loai != null) : true));
+    if (st) { cur = { ma, ch: o.chuHo != null ? norm(o.chuHo) : null, rows: [], vd: isVD(o) }; gs.push(cur); }
+    else { if (ma && !cur.ma) cur.ma = ma; if (o.chuHo != null && cur.ch == null) cur.ch = norm(o.chuHo); }
+    if (cur.ma && !byMa[cur.ma]) byMa[cur.ma] = cur;
+    cur.rows.push(o);
+  }
+  const out = []; out.skipVD = 0;
+  for (const g of gs) {
+    if (g.vd) { out.skipVD++; continue; }
+    const hh = {}, tv = [];
+    g.rows.forEach((o, i) => {
+      for (const [k, v] of Object.entries(o)) if (k !== 'stt' && !/^mx?:/.test(k) && hh[k] == null) hh[k] = v;
+      if (o['m:hoTen'] == null) return;
+      const m = { ext: {} };
+      for (const [k, v] of Object.entries(o)) { if (k.startsWith('m:')) m[k.slice(2)] = v; else if (k.startsWith('mx:')) m.ext[k.slice(3)] = v; }
+      if (i === 0 && m.quanHe == null && (o.chuHo == null || norm(o.chuHo) === norm(m.hoTen))) m.quanHe = 'Chủ hộ';
+      tv.push(m);
+    });
+    if (hh.chuHo == null) { const c = tv.find(m => norm(m.quanHe) === 'chu ho') || tv[0]; if (c) hh.chuHo = c.hoTen; }
+    if (hh.chuHo == null || String(hh.chuHo).trim() === '') continue;
+    out.push(mkHH(hh, tv));
+  }
+  return out;
 }
 async function applyImport(incoming, source) {
   if (!isAdmin()) { toast('Chỉ quản trị viên được nhập dữ liệu hàng loạt.', 'err'); return false; }
   const n = incoming.length;
-  if (!n) { toast('File không có hộ nào để nhập.', 'err'); return false; }
-  const dupIn = incoming.filter(h => h.maHo && S.households.some(x => norm(x.maHo) === norm(h.maHo))).length;
-  const mode = await dialog('Nhập dữ liệu', `<p>File ${esc(source)} có <b>${n}</b> hộ${dupIn ? `, trong đó <b>${dupIn}</b> hộ trùng mã với dữ liệu hiện có` : ''}.</p>
-    <p><b>Gộp</b>: thêm hộ mới, cập nhật hộ trùng mã hộ, giữ nguyên các hộ khác.<br><b>Thay thế</b>: xóa toàn bộ ${S.households.length} hộ hiện có rồi nạp dữ liệu từ file.</p>`,
+  if (!n) { toast(incoming.skipVD ? 'File mới có các dòng ví dụ, chưa có hộ nào để nhập.' : 'File không có hộ nào để nhập.', 'err'); return false; }
+  /* Hộ đã có: trùng mã hộ; nếu file không ghi mã hộ thì trùng họ tên chủ hộ và ấp (chỉ khi không bị lặp) */
+  const exKey = h => norm(h.chuHo) + '|' + norm(h.ap), inCnt = {};
+  incoming.forEach(h => { if (!h.maHo) inCnt[exKey(h)] = (inCnt[exKey(h)] || 0) + 1; });
+  const findEx = h => { if (h.maHo) return S.households.find(x => norm(x.maHo) === norm(h.maHo)); if (inCnt[exKey(h)] !== 1) return null; const c = S.households.filter(x => exKey(x) === exKey(h)); return c.length === 1 ? c[0] : null; };
+  const dupIn = incoming.filter(h => findEx(h)).length;
+  const mode = await dialog('Nhập dữ liệu', `<p>File ${esc(source)} có <b>${n}</b> hộ${dupIn ? `, trong đó <b>${dupIn}</b> hộ đã có trong ứng dụng` : ''}.</p>
+    ${incoming.skipVD ? `<p class="muted small">Đã bỏ qua ${incoming.skipVD} hộ ví dụ trong file mẫu.</p>` : ''}
+    <p><b>Gộp</b>: thêm hộ mới, cập nhật hộ đã có (trùng mã hộ, hoặc trùng họ tên chủ hộ và ${esc(apl())}), giữ nguyên các hộ khác; vị trí đã định vị được giữ lại.<br><b>Thay thế</b>: xóa toàn bộ ${S.households.length} hộ hiện có rồi nạp dữ liệu từ file.</p>`,
     [{ label: 'Hủy', value: null }, { label: 'Thay thế toàn bộ', value: 'replace' }, { label: 'Gộp dữ liệu', value: 'merge', cls: 'btn-navy' }]);
   if (!mode) return false;
   if (mode === 'replace') { const ok = await confirmDlg('Xác nhận thay thế', `Toàn bộ <b>${S.households.length}</b> hộ hiện có sẽ bị thay bằng dữ liệu trong file (các hộ cũ vẫn còn trong Google Trang tính với trạng thái “Đã xóa”).`, 'Thay thế', true); if (!ok) return false; }
@@ -3697,8 +3819,8 @@ async function applyImport(incoming, source) {
   const stampHH = h => { delete h._noTV; delete h._noHT; h.updatedAt = now; h.updatedBy = curName(); h.updatedById = curId(); if (!h.createdBy) { h.createdBy = curName(); h.createdById = curId(); h.createdAt = now; } return h; };
   if (mode === 'replace') incoming.forEach(h => up.push(stampHH(Object.assign(h, { id: uid() }))));
   else for (const h of incoming) {
-    const ex = h.maHo && S.households.find(x => norm(x.maHo) === norm(h.maHo));
-    if (ex) { const m = Object.assign(clone(ex), h, { id: ex.id, createdAt: ex.createdAt, createdBy: ex.createdBy, createdById: ex.createdById, thanhVien: h._noTV ? ex.thanhVien : h.thanhVien, hoTro: h._noHT ? ex.hoTro : h.hoTro, lat: hasLoc(h) ? h.lat : ex.lat, lng: hasLoc(h) ? h.lng : ex.lng, ext: Object.assign({}, ex.ext, h.ext), sample: false }); up.push(stampHH(m)); }
+    const ex = findEx(h);
+    if (ex) { const m = Object.assign(clone(ex), h, { id: ex.id, maHo: h.maHo || ex.maHo, createdAt: ex.createdAt, createdBy: ex.createdBy, createdById: ex.createdById, thanhVien: h._noTV ? ex.thanhVien : h.thanhVien, hoTro: h._noHT ? ex.hoTro : h.hoTro, lat: hasLoc(h) ? h.lat : ex.lat, lng: hasLoc(h) ? h.lng : ex.lng, ext: Object.assign({}, ex.ext, h.ext), sample: false }); up.push(stampHH(m)); }
     else { if (S.households.some(x => x.id === h.id)) h.id = uid(); up.push(stampHH(h)); }
   }
   const aps = [...new Set(incoming.map(h => h.ap).filter(a => a && !S.config.apList.includes(a)))];
@@ -4495,7 +4617,7 @@ async function onAct(act, el, e) {
       break;
     }
     case 'st-import': if (isAdmin()) {
-      const r = await dialog('Nhập danh sách hộ từ Excel', `<ol style="margin:0;padding-left:20px;line-height:1.6"><li>Bấm <b>Tải file mẫu</b>, điền danh sách hộ của các ${esc(apl())}: mã hộ, họ tên chủ hộ, ${esc(apl())}, phân loại…; thành viên (họ tên, năm sinh…) ở trang <b>ThanhVien</b>.</li><li>Bấm <b>Chọn file để nhập</b>. Hộ trùng mã hộ sẽ được cập nhật, không bị nhân đôi.</li><li>Cán bộ ${esc(apl())} chỉ cần đến tận nhà, mở ứng dụng → <b>Đi định vị hộ</b> → chọn hộ → <b>Định vị tại đây</b>.</li></ol>`,
+      const r = await dialog('Nhập danh sách hộ từ Excel', `<ol style="margin:0;padding-left:20px;line-height:1.6"><li>Bấm <b>Tải file mẫu</b> — chỉ <b>1 trang</b>, mỗi người một dòng: dòng chủ hộ ghi thêm ${esc(apl())}, phân loại…; vợ, chồng, con ghi các dòng ngay bên dưới. Gửi cho cán bộ ${esc(apl())} điền (mỗi ${esc(apl())} một file cũng được).</li><li>Bấm <b>Chọn file để nhập</b>, nhập lần lượt từng file và chọn <b>Gộp dữ liệu</b>. Hộ đã có (trùng mã hộ, hoặc trùng họ tên chủ hộ và ${esc(apl())}) được cập nhật, không bị nhân đôi.</li><li>Cán bộ ${esc(apl())} chỉ cần đến tận nhà, mở ứng dụng → <b>Đi định vị hộ</b> → chọn hộ → <b>Định vị tại đây</b>.</li></ol>`,
         [{ label: 'Đóng', value: null }, { label: 'Tải file mẫu', value: 'tpl' }, { label: 'Chọn file để nhập', cls: 'btn-navy', value: 'imp' }]);
       if (r === 'tpl') await exportTemplate(); else if (r === 'imp') $('#fileXlsx').click();
     } break;
