@@ -202,6 +202,22 @@ textarea.o-viet.co{background:#fbfffb;border-color:#9fcca3}
 textarea.o-viet.canh-bao{border-color:#e39a2d!important}
 textarea.o-viet.co-loi{border-color:var(--loi)!important}
 
+.nhan.kps{background:#e8f0fb;color:#1d5fa8}
+.cau-chan{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-top:6px;flex-wrap:wrap}
+.yc-ds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;flex:1;min-width:0}
+.yc-ghi{color:var(--chu-phu);font-weight:600}
+.yc{padding:2px 8px;border-radius:99px;background:#f1f3f5;color:#57606a;border:1px solid #e1e4e8}
+.yc.co{background:#e8f5e9;color:var(--xanh);border-color:#bfe3c3}
+.yc.thieu{background:#fff4e5;color:#a35a00;border-color:#f3d19e}
+.nut.kps{white-space:nowrap;color:#1d5fa8}
+.cau-canh .canh.nhe{color:var(--chu-phu)}
+.tong-dg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;padding:9px 12px;border-radius:8px;font-size:14px}
+.tong-dg:empty{display:none}
+.tong-dg.dat{background:#e8f5e9;color:#1b5e20;border:1px solid #bfe3c3}
+.tong-dg.chua{background:#fff4e5;color:#7a4300;border:1px solid #f3d19e}
+.tong-dg .nut{margin-left:auto}
+@media(max-width:600px){.cau-chan{flex-direction:column}.yc{font-size:12.5px}}
+
 </style>
 </head>
 <body>
@@ -472,6 +488,65 @@ function demTruong(orgId) {
 }
 
 /* ==========================================================
+   YÊU CẦU TỐI THIỂU CỦA TỪNG MỤC (robot tự đánh giá khi đơn vị viết)
+   - Mỗi ý: [tên ý cần nêu, mẫu nhận biết]; dấu # nghĩa là "một con số"
+   - MUC_CAN: 0 = không bắt buộc; 1 = nên có (chỉ nhắc nhẹ);
+     không ghi = bắt buộc (bỏ trống thì cảnh báo "chưa viết")
+   ========================================================== */
+var TIEN = "#(triệu|tỷ|nghìn|ngàn|đồng)";
+var YC_TUYEN_TRUYEN = [["Số cuộc tuyên truyền, sinh hoạt", "#(cuộc|buổi|đợt|lớp|hội nghị)"], ["Số lượt người tham dự", "#(lượt|người|hội viên|đoàn viên)"], ["Nội dung tuyên truyền chủ yếu", "nội dung|chủ đề|chuyên đề|tuyên truyền (về|các|chủ trương|nghị quyết|pháp luật|chính sách)|về (chủ trương|nghị quyết|pháp luật|chính sách|bầu cử|phòng|an toàn|kỹ thuật|kiến thức)"]];
+var YC_HOI_VIEN = [["Số kết nạp mới", "kết nạp|phát triển (mới )?#|#(hội viên|đoàn viên) mới"], ["Tổng số hiện có", "hiện có|tổng số|hiện nay|nâng tổng|toàn (hội|đoàn) (có|hiện)"]];
+var YEU_CAU = {
+  mt_tinhHinh: [["Tình hình tư tưởng Nhân dân", "tư tưởng|tâm trạng|dư luận|đồng thuận|tin tưởng|phấn khởi"], ["Khó khăn hoặc vấn đề Nhân dân quan tâm", "khó khăn|quan tâm|kiến nghị|bức xúc|vướng mắc|phản ánh"]],
+  mt_chiDao: [["Số văn bản đã ban hành", "#(kế hoạch|báo cáo|văn bản|công văn|thông báo|hướng dẫn|tờ trình|chương trình|quyết định)"], ["Số cuộc họp, hội nghị", "#(cuộc|hội nghị|phiên|buổi)"]],
+  mt_toChuc: [["Kết quả công tác tổ chức, cán bộ, kiểm tra hoặc thi đua", "kiện toàn|bồi dưỡng|tập huấn|kiểm tra|khen thưởng|hiệp thương|thi đua"]],
+  mt_quy: [["Số tiền vận động", "vận động"], ["Số tiền đã chi, hỗ trợ", "(^|[^a-zà-ỹđ])chi([^a-zà-ỹđ]|$)|hỗ trợ|cấp|trao"], ["Số tiền cụ thể", TIEN]],
+  mt_cds: [["Số tin, bài, video đăng tải", "#(tin|bài|video|lượt)"]],
+  mt_chiTieu: [["Kết quả từng chỉ tiêu (đạt, vượt, chưa đạt)", "đạt|vượt|chưa đạt|kết quả"]],
+  mt_hanChe: [], mt_nguyenNhan: [], mt_baiHoc: [], mt_uuDiem: [], mt_kienNghi: [], mt_canCu: [], mt_nhiemVu: [],
+  nd_tuyenTruyen: YC_TUYEN_TRUYEN, pn_tuyenTruyen: YC_TUYEN_TRUYEN, dt_tuyenTruyen: YC_TUYEN_TRUYEN, ccb_tuyenTruyen: YC_TUYEN_TRUYEN,
+  nd_toChuc: YC_HOI_VIEN, pn_toChuc: YC_HOI_VIEN, dt_toChuc: YC_HOI_VIEN, ccb_toChuc: YC_HOI_VIEN,
+  nd_sxkd: [["Số hộ sản xuất, kinh doanh giỏi", "#hộ"], ["Mô hình, tổ hợp tác, hợp tác xã", "mô hình|tổ hợp tác|hợp tác xã|câu lạc bộ|liên kết|tổ hội nghề nghiệp"]],
+  nd_von: [["Dư nợ hoặc vốn giải ngân", "dư nợ|giải ngân|cho vay|vay vốn|vốn"], ["Số tiền cụ thể", TIEN], ["Số hộ vay", "#(hộ|hội viên|thành viên)"]],
+  nd_anSinh: [["Kết quả an sinh, hỗ trợ hội viên", "quà|hỗ trợ|công trình|thăm|tặng|đóng góp|hiến|giúp"]],
+  gs_giamSat: [["Số cuộc giám sát", "#(cuộc|chương trình|đợt)"], ["Nội dung giám sát", "giám sát (về|việc|công tác|tình hình|thực hiện|chính sách|chuyên đề|các)|nội dung"], ["Kiến nghị sau giám sát", "kiến nghị|đề xuất"]],
+  tx_cuTri: [["Số hội nghị tiếp xúc cử tri, đối thoại", "#(hội nghị|cuộc|điểm|buổi)"], ["Số lượt cử tri, người tham dự", "#(lượt|cử tri|người)"], ["Số ý kiến, kiến nghị", "#(ý kiến|kiến nghị|nội dung)|không có (ý kiến|kiến nghị)"]],
+  dv_danVan: [["Mô hình “Dân vận khéo” hoặc nắm tình hình Nhân dân", "dân vận khéo|mô hình|nắm tình hình|dư luận|tình hình nhân dân"]],
+  pn_chamLo: [["Số quà, suất hỗ trợ", "#(phần|suất|lượt|bộ)"], ["Giá trị hỗ trợ", TIEN]],
+  pn_kinhTe: [["Tổ, nhóm, mô hình hỗ trợ kinh tế", "tổ|nhóm|câu lạc bộ|mô hình|hộ kinh doanh"], ["Vốn vay, dư nợ", "vốn|vay|dư nợ"]],
+  pn_giaDinh: [["Kết quả xây dựng gia đình, môi trường hoặc chuyển đổi số", "gia đình|5 không|môi trường|đường hoa|chuyển đổi số|kỹ năng số|bình đẳng giới|bạo lực"]],
+  nct_hoatDong: [["Số hội viên hoặc số hoạt động", "#(hội viên|cuộc|người|lượt|phần|chi hội)"], ["Hoạt động chăm sóc, phát huy vai trò người cao tuổi", "chúc thọ|mừng thọ|thăm|quà|khám|câu lạc bộ|sinh hoạt|tuyên truyền"]],
+  dc_danToc: [["Công tác dân tộc, tôn giáo", "tôn giáo|dân tộc|chức sắc|chức việc|thờ tự|người có uy tín|lễ"], ["Thực hiện dân chủ ở cơ sở", "dân chủ|hương ước|quy ước|hội nghị nhân dân|góp ý|trưởng ấp|hòm thư"]],
+  dc_thanhTra: [["Hoạt động giám sát của Ban Thanh tra nhân dân, Ban Giám sát đầu tư của cộng đồng", "giám sát|thanh tra|công trình"]],
+  dc_tiepDan: [["Số lượt tiếp công dân", "tiếp công dân|tiếp[^.;]*#lượt|#lượt[^.;]*tiếp"], ["Đơn thư tiếp nhận, giải quyết", "đơn|thư"], ["Hòa giải ở cơ sở", "hòa giải"]],
+  dt_tinhNguyen: [["Hoạt động, công trình tình nguyện", "tình nguyện|công trình|phần việc|ra quân|vệ sinh|trồng|hiến máu"]],
+  dt_khoiNghiep: [["Hỗ trợ khởi nghiệp, việc làm hoặc kỹ năng số", "khởi nghiệp|việc làm|vay|hướng nghiệp|kỹ năng số|vneid|tin học|ngoại ngữ|sáng kiến"]],
+  dt_vanHoa: [["Hoạt động văn hóa, thể thao, thiếu nhi hoặc giữ gìn an ninh trật tự", "văn hóa|văn nghệ|thể thao|thiếu nhi|đội viên|an ninh|xung kích|vui chơi"]],
+  pt_tuyenTruyen: YC_TUYEN_TRUYEN,
+  pt_nongThon: [["Kết quả xây dựng nông thôn mới, bảo vệ môi trường", "nông thôn mới|môi trường|vệ sinh|trồng|đường|đóng góp|hiến đất|ngày công"]],
+  pt_khuDanCu: [["Xây dựng khu dân cư, Ngày hội Đại đoàn kết", "khu dân cư|ấp|ngày hội|gia đình văn hóa|tự quản"]],
+  pt_vanDong: [["Kết quả các cuộc vận động, phong trào thi đua", "vận động|phong trào|hàng việt|bình dân học vụ số|ocop|thi đua|điển hình|hợp tác xã"]],
+  ccb_anNinh: [["Tham gia giữ gìn an ninh trật tự, hòa giải", "tuần tra|an ninh|trật tự|cảm hóa|giáo dục|nguồn tin|hòa giải"]],
+  ccb_kinhTe: [["Kết quả giảm nghèo, vốn vay, việc làm", "nghèo|vốn|vay|dư nợ|việc làm|giúp nhau"]],
+  ccb_anSinh: [["Quà, nhà “Nghĩa tình đồng đội” hoặc bảo vệ môi trường", "quà|nhà|nghĩa tình đồng đội|cây|môi trường|khám|sức khỏe"]],
+  ctd_hoatDong: [["Hoạt động nhân đạo, hiến máu, cứu trợ", "nhân đạo|hiến máu|cứu trợ|quà|khám|sơ cấp cứu|hội viên"]],
+  as_anSinh: [["Số quà, suất hỗ trợ", "#(phần|suất|lượt|hộ)"], ["Giá trị hỗ trợ", TIEN]],
+  as_nha: [["Số nhà Đại đoàn kết xây mới, sửa chữa", "#căn|nhà"]],
+  dn_doiNgoai: [["Đối ngoại nhân dân hoặc quốc phòng - an ninh", "đối ngoại|biên giới|biển đảo|giao quân|nhập ngũ|hậu phương|quân đội|an ninh|camera|tái hòa nhập|kiều bào"]]
+};
+var MUC_CAN = { mt_canCu: 0, mt_uuDiem: 0, mt_kienNghi: 0, mt_hanChe: 1, mt_nguyenNhan: 1, mt_baiHoc: 1, mt_nhiemVu: 1, nd_nhiemVu: 1, pn_nhiemVu: 1, dt_nhiemVu: 1, ccb_nhiemVu: 1 };
+/* các mục không bắt buộc có con số */
+var KHONG_CAN_SO = ["mt_canCu", "mt_tinhHinh", "mt_uuDiem", "mt_hanChe", "mt_nguyenNhan", "mt_baiHoc", "mt_kienNghi", "mt_nhiemVu", "nd_nhiemVu", "pn_nhiemVu", "dt_nhiemVu", "ccb_nhiemVu", "dv_danVan", "dc_danToc", "pt_khuDanCu"];
+(function () {
+  Object.keys(FIELD_INDEX).forEach(function (k) {
+    var f = FIELD_INDEX[k];
+    f.can = MUC_CAN[k] === undefined ? 2 : MUC_CAN[k];
+    f.canSo = KHONG_CAN_SO.indexOf(k) < 0;
+    f.yc = (YEU_CAU[k] || []).map(function (y) { return { t: y[0], re: new RegExp(y[1].replace(/#/g, "\\d[\\d.,]*\\s*"), "i") }; });
+  });
+})();
+
+/* ==========================================================
    ROBOT VIẾT BÁO CÁO - BỘ MÁY GHÉP, BIÊN TẬP VÀ TỰ KIỂM TRA
    Đơn vị viết đoạn văn trả lời cho từng mục; robot xếp vào đúng
    đề mục báo cáo, chuẩn hóa câu chữ, cách viết số, dấu câu.
@@ -708,6 +783,7 @@ var ENGINE = (function () {
   Ctx.prototype.co = function (k) {
     var f = FIELD_INDEX[k], x = this.d[k];
     if (!f || (f.L && !this.ky.lon)) return false;
+    if (khongPhatSinh(x)) return false;
     return !!suaCau(Array.isArray(x) ? x.join("\n") : (x == null ? "" : String(x)).replace(/\n/g, " "));
   };
   Ctx.prototype.doan = function (k) {
@@ -984,20 +1060,117 @@ var ENGINE = (function () {
     return n;
   }
 
-  /* ================= GỢI Ý KHI ĐƠN VỊ ĐANG VIẾT ================= */
-  var KHONG_CAN_SO = ["mt_canCu", "mt_tinhHinh", "mt_uuDiem", "mt_hanChe", "mt_nguyenNhan", "mt_baiHoc", "mt_kienNghi", "mt_nhiemVu", "nd_nhiemVu", "pn_nhiemVu", "dt_nhiemVu", "ccb_nhiemVu"];
+  /* ================= ROBOT TỰ ĐÁNH GIÁ NỘI DUNG ĐƠN VỊ VIẾT ================= */
   function tenToChuc(id) { for (var i = 0; i < SCHEMA.length; i++) if (SCHEMA[i].id === id) return SCHEMA[i].ngan; return id; }
-  function quyTac(data) {
+  function chuoi(x) { return x == null ? "" : (Array.isArray(x) ? x.join("\n") : String(x)); }
+  var RE_KPS = /^(trong (kỳ|tháng|quý|năm|6 tháng|9 tháng)( [0-9ivx]+)?( năm \d+)?( này| báo cáo| qua)?[,:]?\s*)?(hiện |đơn vị |hội |đoàn |mặt trận )?(không|chưa) (phát sinh|có|tổ chức|thực hiện|triển khai|diễn ra)/;
+  /* đơn vị ghi rõ "Trong kỳ không phát sinh" */
+  function khongPhatSinh(x) {
+    var t = chuoi(x).replace(/\s+/g, " ").trim().toLowerCase().replace(/[.;!]+$/, "");
+    return !!t && t.length <= 120 && t.indexOf("…") < 0 && RE_KPS.test(t);
+  }
+  function hoa(w) { var c = w.charAt(0); return c !== c.toLowerCase() && c === c.toUpperCase(); }
+  var DV_LOGIC = "cuộc|lượt|hộ|hội viên|đoàn viên|người|phần quà|phần|suất|căn|đơn|vụ|ý kiến|kiến nghị|mô hình|chi hội|công trình|triệu đồng|tỷ đồng";
+  var RE_SO_DV = new RegExp("(\\d[\\d.,]*)\\s*(" + DV_LOGIC + ")(?![a-zà-ỹđ])", "g");
+  /* kiểm tra số liệu mâu thuẫn ngay trong đoạn văn */
+  function kiemLogic(sach, cfg) {
+    var t = sach.toLowerCase(), ra = [], soAp = Number((cfg || {}).soAp) || 9, m;
+    /* "A đơn vị ... (trong đó B đơn vị)": so B với số A gần nhất cùng đơn vị đứng trước */
+    var vt = t.indexOf("trong đó");
+    while (vt >= 0) {
+      var sau = t.slice(vt + 8, vt + 70).split(/[;.)]/)[0], truoc = t.slice(Math.max(0, vt - 200), vt);
+      var cham = truoc.search(/\.\s[^.]*$/); if (cham >= 0) truoc = truoc.slice(cham + 1);
+      RE_SO_DV.lastIndex = 0; var mb = RE_SO_DV.exec(sau);
+      if (mb) {
+        var ma = null, x; RE_SO_DV.lastIndex = 0;
+        while ((x = RE_SO_DV.exec(truoc))) if (x[2] === mb[2]) ma = x;
+        if (ma && parseVN(mb[1]) > parseVN(ma[1])) ra.push("số “trong đó” (" + mb[1] + " " + mb[2] + ") lớn hơn tổng số (" + ma[1] + " " + ma[2] + ")");
+      }
+      vt = t.indexOf("trong đó", vt + 8);
+    }
+    var reCL = /(\d[\d.,]*)\s*cuộc(?![a-zà-ỹđ])([^.;]{0,120}?)(\d[\d.,]*)\s*lượt/g;
+    while ((m = reCL.exec(t))) { var c = parseVN(m[1]), l = parseVN(m[3]); if (l < c) ra.push("số lượt tham dự (" + m[3] + ") ít hơn số cuộc (" + m[1] + "), cần xem lại"); }
+    var rePT = /(\d[\d.,]*)\s*%/g;
+    while ((m = rePT.exec(t))) { if (parseVN(m[1]) > 100) ra.push("tỷ lệ " + m[1] + "% vượt quá 100%"); }
+    var reTS = /(\d+)\s*\/\s*(\d+)\s*(ấp|khu dân cư|hội viên|đại biểu|chi hội|tổ chức|người|hộ|căn|chỉ tiêu)(?![a-zà-ỹđ])/g;
+    while ((m = reTS.exec(t))) { if (Number(m[1]) > Number(m[2])) ra.push("tỷ lệ " + m[1] + "/" + m[2] + " " + m[3] + " có tử số lớn hơn mẫu số"); }
+    var reAp = /(\d+)\s*(ấp|khu dân cư)(?![a-zà-ỹđ])/g;
+    while ((m = reAp.exec(t))) {
+      var truoc = t.slice(Math.max(0, m.index - 40), m.index);
+      if (/\/\s*$/.test(truoc) || /sắp xếp|sáp nhập|trước đây|từ\s*$/.test(truoc)) continue;
+      if (Number(m[1]) > soAp) ra.push("số ấp (" + m[1] + ") lớn hơn tổng số ấp của xã (" + soAp + ")");
+    }
+    return ra;
+  }
+  /* phát hiện thông tin cá nhân không được ghi vào báo cáo */
+  function kiemRiengTu(sach) {
+    var ra = [], m;
+    if (/(^|[^\d])0\d{2,3}[ .]?\d{3}[ .]?\d{3,4}(?!\d)/.test(sach)) ra.push("có số điện thoại; không ghi số điện thoại cá nhân vào báo cáo");
+    if (/(^|[^\d.,\/])\d{9,12}(?![\d.,\/])/.test(sach)) ra.push("có dãy số giống số định danh (căn cước); không ghi vào báo cáo");
+    var tu = sach.replace(/[,.;:()“”"]/g, " ").split(/\s+/), ten = [];
+    for (var i = 0; i + 2 < tu.length; i++) {
+      if (!/^(hộ|ông|bà|anh|chị|cháu|em|cụ)$/i.test(tu[i]) && !(/^gia$/i.test(tu[i]) && /^đình$/i.test(tu[i + 1]))) continue;
+      var j = /^gia$/i.test(tu[i]) ? i + 2 : i + 1;
+      if (/^(ông|bà|anh|chị|cháu|em|cụ)$/i.test(tu[j])) j++;
+      var w1 = tu[j] || "", w2 = tu[j + 1] || "";
+      if (hoa(w1) && hoa(w2) && !/^(Hội|Mặt|Ủy|Ban|Đoàn|Chi|Nhà|Quỹ|Ngân|Công|Trường|Bệnh|Tập|MTTQ|UBND|HĐND|Nghị|Chủ|Phó|Bí|Đảng|Nhân)$/.test(w1)) { var hoTen = w1 + " " + w2 + (hoa(tu[j + 2] || "") ? " " + tu[j + 2] : ""); if (ten.indexOf(hoTen) < 0) ten.push(hoTen); }
+    }
+    if (ten.length) ra.push("có thể có họ tên người (" + ten.slice(0, 2).join(", ") + "); nếu là người dân, hộ nghèo, cận nghèo thì không ghi họ tên");
+    return ra;
+  }
+  /* đánh giá một mục: dat | chua_dat | chua_viet | khong_ps | bo_qua */
+  function danhGiaMuc(k, x, cfg, kyIn) {
+    var f = FIELD_INDEX[k], ky = kyIn ? kyInfo(kyIn) : null;
+    var r = { k: k, t: f.t, org: f.org, trangThai: "", co: [], thieu: [], canh: [] };
+    if (f.L && !(ky && ky.lon)) { r.trangThai = "bo_qua"; return r; }
+    var s = chuoi(x), sach = s.replace(/…/g, " ").replace(/\s+/g, " ").trim();
+    if (!s.trim()) { r.trangThai = f.can === 0 ? "bo_qua" : "chua_viet"; return r; }
+    if (khongPhatSinh(s)) { r.trangThai = "khong_ps"; return r; }
+    var thuong = sach.toLowerCase();
+    var nCho = (s.match(/…/g) || []).length;
+    if (nCho) r.canh.push({ muc: "canh_bao", msg: "còn " + nCho + " chỗ “…” chưa điền (điền số liệu hoặc xóa phần không có)" });
+    if (!f.dong && f.can === 2 && sach.length < 40) r.thieu.push("Viết đủ ý (đoạn trả lời còn quá ngắn)");
+    if (f.canSo && !/\d/.test(sach)) r.thieu.push("Số liệu cụ thể (số cuộc, số lượt, số tiền...)");
+    (f.yc || []).forEach(function (y) { (y.re.test(thuong) ? r.co : r.thieu).push(y.t); });
+    kiemLogic(sach, cfg).forEach(function (m) { r.canh.push({ muc: "canh_bao", msg: m }); });
+    kiemRiengTu(sach).forEach(function (m) { r.canh.push({ muc: "canh_bao", msg: m }); });
+    var chu = sach.replace(/[^A-Za-zÀ-ỹđĐ]/g, ""), hoaHet = chu.split("").filter(function (c) { return c !== c.toLowerCase(); }).length;
+    if (chu.length > 30 && hoaHet / chu.length > 0.6) r.canh.push({ muc: "goi_y", msg: "đang viết hoa toàn bộ; nên viết thường, robot tự viết hoa đầu câu" });
+    if (s.length > 3500) r.canh.push({ muc: "goi_y", msg: "đoạn văn rất dài (" + s.length + " ký tự), nên viết gọn các ý chính" });
+    r.trangThai = (r.thieu.length || r.canh.some(function (c) { return c.muc === "canh_bao"; })) ? "chua_dat" : "dat";
+    return r;
+  }
+  /* đánh giá toàn bộ nội dung của một tổ chức */
+  function danhGiaToChuc(org, values, cfg, kyIn) {
+    values = values || {};
+    var ds = [];
+    SCHEMA.forEach(function (g) { if (g.id === org) g.sections.forEach(function (s) { s.fields.forEach(function (f) { ds.push(danhGiaMuc(f.k, values[f.k], cfg, kyIn)); }); }); });
+    var gap = {};
+    ds.forEach(function (r) {
+      var v = chuoi(values[r.k]).replace(/\s+/g, " ").trim().toLowerCase();
+      if (v.length <= 60 || r.trangThai === "khong_ps" || r.trangThai === "bo_qua") return;
+      if (gap[v]) { r.canh.push({ muc: "canh_bao", msg: "nội dung trùng với mục “" + gap[v] + "”" }); r.trangThai = "chua_dat"; }
+      else gap[v] = r.t;
+    });
+    var dem = { dat: 0, chua_dat: 0, chua_viet: 0, khong_ps: 0, bo_qua: 0 };
+    ds.forEach(function (r) { dem[r.trangThai]++; });
+    return { org: org, ds: ds, dem: dem, tong: ds.length - dem.bo_qua, dat: dem.dat + dem.khong_ps,
+      chuaVietBB: ds.filter(function (r) { return r.trangThai === "chua_viet" && FIELD_INDEX[r.k].can === 2; }).length };
+  }
+  /* danh sách cảnh báo dùng chung cho biểu, trang tổng hợp, robot và máy chủ */
+  function quyTac(data, cfg, kyIn) {
     var out = [];
-    Object.keys(data || {}).forEach(function (k) {
-      var f = FIELD_INDEX[k], x = data[k]; if (!f || x == null) return;
-      var s = Array.isArray(x) ? x.join("\n") : String(x); if (!s.trim()) return;
-      function add(muc, msg) { out.push({ muc: muc, loai: "Nội dung", msg: msg, keys: [k], org: f.org }); }
-      var nCho = (s.match(/…/g) || []).length;
-      if (nCho) add("canh_bao", "Mục \"" + f.t + "\" còn " + nCho + " chỗ \"…\" chưa điền; điền số hoặc xóa phần không có. Robot sẽ bỏ các câu còn \"…\" khi viết báo cáo.");
-      var sach = s.replace(/…/g, "").replace(/\s+/g, " ").trim();
-      if (sach.length && sach.length < 25 && !f.dong && k !== "mt_canCu") add("goi_y", "Mục \"" + f.t + "\" viết quá ngắn; nên nêu rõ việc đã làm và kết quả.");
-      if (sach.length && KHONG_CAN_SO.indexOf(k) < 0 && !/\d/.test(sach)) add("goi_y", "Mục \"" + f.t + "\" chưa có số liệu cụ thể (số cuộc, số lượt, số tiền...).");
+    data = data || {};
+    SCHEMA.forEach(function (g) {
+      var co = g.sections.some(function (s) { return s.fields.some(function (f) { return chuoi(data[f.k]).trim(); }); });
+      if (!co) return;
+      danhGiaToChuc(g.id, data, cfg, kyIn).ds.forEach(function (r) {
+        var f = FIELD_INDEX[r.k];
+        function add(muc, loai, msg) { out.push({ muc: muc, loai: loai, msg: msg, keys: [r.k], org: g.id, trangThai: r.trangThai }); }
+        if (r.trangThai === "chua_viet") add(f.can === 2 ? "canh_bao" : "goi_y", "Chưa viết", "Mục “" + r.t + "” chưa viết." + (f.can === 2 ? " Nếu trong kỳ không có hoạt động, ghi “Trong kỳ không phát sinh”." : " Bỏ trống thì robot tự viết phần chung."));
+        if (r.thieu.length) add("canh_bao", "Chưa đạt yêu cầu", "Mục “" + r.t + "” còn thiếu: " + r.thieu.join("; ") + ".");
+        r.canh.forEach(function (c) { add(c.muc, c.muc === "goi_y" ? "Gợi ý" : "Chưa đạt yêu cầu", "Mục “" + r.t + "”: " + c.msg + "."); });
+      });
     });
     return out;
   }
@@ -1047,6 +1220,7 @@ var ENGINE = (function () {
 
   return {
     congDon: congDon, tachDoan: tachDoan, boCho: boCho, chuanSo: chuanSo,
+    danhGiaMuc: danhGiaMuc, danhGiaToChuc: danhGiaToChuc, khongPhatSinh: khongPhatSinh,
     viet: viet, kiemTra: kiemTra, tuSua: tuSua, quyTac: quyTac, kyInfo: kyInfo,
     toNum: toNum, fmtNum: fmtNum, parseVN: parseVN, bocTach: bocTach, cauLenhAI: cauLenhAI, anDanh: anDanh, tenToChuc: tenToChuc, LA_MA: LA_MA
   };
@@ -1226,6 +1400,7 @@ var DOCX = (function () {
     (ch || []).forEach(function (c) { if (c !== null && c !== undefined) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
     return e;
   }
+  function capFirst(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
   function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var tbHen;
   function thongBao(s, ms) { var t = $("#thongBao"); t.textContent = s; t.classList.add("hien"); clearTimeout(tbHen); tbHen = setTimeout(function () { t.classList.remove("hien"); }, ms || 2800); }
@@ -1336,7 +1511,8 @@ var DOCX = (function () {
       oninput: function () { LS.set("rbc_ma_" + g.id, this.value.trim()); } }) : null;
     root.appendChild(el("div", { class: "khung" }, [
       el("div", { class: "dau-bieu" }, [el("span", { class: "ten-tc", style: "color:" + g.mau, text: g.ten }), el("span", { class: "nhan", text: "Kỳ: " + kyTen() }), dem, el("span", { style: "margin-left:auto" }), nguoi, maNL]),
-      el("div", { class: "mo-ta", html: "Mỗi mục có <b>đoạn nêu yêu cầu báo cáo</b>, bên dưới là <b>khung để đơn vị tự viết đoạn trả lời</b>, nêu rõ việc đã làm kèm số liệu cụ thể. Bấm <b>Gợi ý cách viết</b> để xem mẫu câu, có thể chép vào khung rồi điền số. Mục nào không có thì để trống. Máy tự lưu." +
+      el("div", { class: "tong-dg", id: "tongDG" }),
+      el("div", { class: "mo-ta", html: "Mỗi mục có <b>đoạn nêu yêu cầu báo cáo</b>, bên dưới là <b>khung để đơn vị tự viết đoạn trả lời</b>, nêu rõ việc đã làm kèm số liệu cụ thể. Bấm <b>Gợi ý cách viết</b> để xem mẫu câu, có thể chép vào khung rồi điền số. Robot tự đánh giá từng mục (<span class='nhan ok'>Đạt</span> <span class='nhan cb'>Chưa đạt</span> <span class='nhan'>Chưa viết</span>) và nêu rõ còn thiếu ý nào; mục nào trong kỳ không có hoạt động thì bấm <b>Trong kỳ không phát sinh</b>. Máy tự lưu." +
         (lon ? "" : " <i>Một số mục chỉ dùng cho báo cáo 6 tháng, 9 tháng, năm đang được ẩn.</i>") })
     ]));
     var soCau = 0;
@@ -1394,6 +1570,12 @@ var DOCX = (function () {
     ]);
     the.appendChild(gy);
     the.appendChild(o);
+    var chan = el("div", { class: "cau-chan" }, [el("div", { class: "yc-ds" })]);
+    if (q.can === 2) chan.appendChild(el("button", { class: "nut nho kps", type: "button", text: "Trong kỳ không phát sinh", title: "Ghi rõ mục này trong kỳ không có hoạt động", onclick: function () {
+      if (o.value.trim() && !confirm("Thay nội dung đang viết bằng “Trong kỳ không phát sinh.”?")) return;
+      o.value = "Trong kỳ không phát sinh."; o.dispatchEvent(new Event("input"));
+    } }));
+    the.appendChild(chan);
     the.appendChild(el("div", { class: "cau-canh" }));
     setTimeout(coGian, 0);
     return the;
@@ -1454,17 +1636,56 @@ var DOCX = (function () {
     henLuu = setTimeout(function () { var r = rec(org); r.capNhat = new Date().toISOString(); r.nguon = "nhap"; luuKho(); var t = $("#trangThaiLuu"); if (t) t.textContent = "Đã lưu lúc " + gioVN(r.capNhat); capNhatDem(org); capNhatTinh(org); }, 300);
     henKT = setTimeout(function () { kiemTraNhap(org); }, 650);
   }
-  function capNhatDem(org) {
-    var r = rec(org), lon = kyLon(), tong = demDaNhap(org, r.values);
-    var d = $("#demNhap"); if (d) d.textContent = "Đã viết " + tong.n + "/" + tong.t + " mục";
-    SCHEMA.forEach(function (g) { if (g.id !== org) return; g.sections.forEach(function (s) {
-      var n = 0, t = 0; s.fields.forEach(function (f) { if (f.L && !lon) return; t++; if (coGiaTri(r.values[f.k])) n++; });
-      var e = $('[data-dem="' + s.id + '"]'); if (e) { e.textContent = n + "/" + t; e.className = "dem nhan" + (n ? " ok" : ""); }
-    }); });
+  function capNhatDem(org) { danhGiaBieu(org); }
+  var TT_TEN = { dat: ["Đạt", "ok"], chua_dat: ["Chưa đạt", "cb"], chua_viet: ["Chưa viết", ""], khong_ps: ["Không phát sinh", "kps"], bo_qua: ["Không bắt buộc", ""] };
+  /* robot đánh giá nội dung tổ chức đang viết: trạng thái từng mục, ý còn thiếu, cảnh báo */
+  function danhGiaBieu(org) {
+    var r = rec(org), dg = ENGINE.danhGiaToChuc(org, r.values, cfg, ky), theoK = {};
+    dg.ds.forEach(function (x) { theoK[x.k] = x; });
     $$(".cau[data-keys]").forEach(function (c) {
-      var ks = c.getAttribute("data-keys").split(",").filter(Boolean), n = ks.filter(function (k) { return coGiaTri(r.values[k]); }).length;
-      var e = c.querySelector(".cau-dem"); if (e) { e.textContent = n ? "đã viết" : "chưa viết"; e.className = "nhan cau-dem" + (n ? " ok" : ""); }
+      var k = c.getAttribute("data-keys"), x = theoK[k], f = FIELD_INDEX[k]; if (!x || !f) return;
+      var tt = TT_TEN[x.trangThai] || ["", ""];
+      if (x.trangThai === "chua_viet" && f.can !== 2) tt = ["Nên viết", ""];
+      var e = c.querySelector(".cau-dem"); if (e) { e.textContent = tt[0]; e.className = "nhan cau-dem " + tt[1]; }
+      var o = c.querySelector("textarea.o-viet"); if (o) { o.classList.toggle("canh-bao", x.trangThai === "chua_dat"); }
+      var yc = c.querySelector(".yc-ds");
+      if (yc) {
+        yc.innerHTML = "";
+        var ten = (f.yc || []).map(function (y) { return y.t; });
+        if (x.trangThai === "khong_ps") yc.appendChild(el("span", { class: "yc-ghi", text: "Đã ghi: trong kỳ không phát sinh." }));
+        else if (ten.length || x.thieu.length) {
+          yc.appendChild(el("span", { class: "yc-ghi", text: "Cần nêu:" }));
+          var ds = ten.concat(x.thieu.filter(function (t) { return ten.indexOf(t) < 0; }));
+          ds.forEach(function (t) {
+            var dat = x.co.indexOf(t) >= 0, thieu = x.thieu.indexOf(t) >= 0;
+            yc.appendChild(el("span", { class: "yc " + (dat ? "co" : thieu ? "thieu" : ""), text: (dat ? "✓ " : thieu ? "✗ " : "○ ") + t }));
+          });
+        }
+      }
+      var box = c.querySelector(".cau-canh");
+      if (box) { box.innerHTML = ""; x.canh.forEach(function (m) { box.appendChild(el("div", { class: "canh" + (m.muc === "canh_bao" ? "" : " nhe"), text: (m.muc === "canh_bao" ? "⚠ " : "• ") + capFirst(m.msg) + "." })); }); }
     });
+    SCHEMA.forEach(function (g) { if (g.id !== org) return; g.sections.forEach(function (s) {
+      var ds = dg.ds.filter(function (x) { return FIELD_INDEX[x.k].sec === s.id && x.trangThai !== "bo_qua"; });
+      var n = ds.filter(function (x) { return x.trangThai === "dat" || x.trangThai === "khong_ps"; }).length;
+      var e = $('[data-dem="' + s.id + '"]'); if (e) { e.textContent = ds.length ? "đạt " + n + "/" + ds.length : ""; e.className = "dem nhan" + (ds.length && n === ds.length ? " ok" : ds.some(function (x) { return x.trangThai === "chua_dat"; }) ? " cb" : ""); }
+    }); });
+    var d = $("#demNhap"); if (d) { d.textContent = "Đạt " + dg.dat + "/" + dg.tong + " mục"; d.className = "nhan" + (dg.dat === dg.tong ? " ok" : dg.dem.chua_dat ? " cb" : ""); }
+    var tg = $("#tongDG");
+    if (tg) {
+      tg.innerHTML = "";
+      var canSua = dg.ds.filter(function (x) { return x.trangThai === "chua_dat" || (x.trangThai === "chua_viet" && FIELD_INDEX[x.k].can === 2); });
+      var datHet = !canSua.length;
+      tg.className = "tong-dg " + (datHet ? "dat" : "chua");
+      tg.appendChild(el("b", { text: datHet ? "✓ Robot đánh giá: nội dung đạt yêu cầu, có thể gửi." : "Robot đánh giá: chưa đạt yêu cầu." }));
+      tg.appendChild(el("span", { text: " Đạt " + dg.dem.dat + (dg.dem.khong_ps ? " (+" + dg.dem.khong_ps + " không phát sinh)" : "") + " · Chưa đạt " + dg.dem.chua_dat + " · Chưa viết " + dg.chuaVietBB + " mục bắt buộc" + (dg.dem.chua_viet - dg.chuaVietBB ? ", " + (dg.dem.chua_viet - dg.chuaVietBB) + " mục nên viết" : "") + "." }));
+      if (canSua.length) tg.appendChild(el("button", { class: "nut nho", type: "button", text: "Đến mục cần sửa →", onclick: function () {
+        var k = canSua[0].k, sec = FIELD_INDEX[k].sec, det = $('details.muc[data-s="' + sec + '"]');
+        if (det && !det.open) det.open = true;
+        var c = $('.cau[data-keys="' + k + '"]'); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); var o = c.querySelector("textarea"); if (o) setTimeout(function () { o.focus(); }, 400); }
+      } }));
+    }
+    return dg;
   }
   function capNhatTinh(org) {
     if (org !== "MT") return;
@@ -1474,21 +1695,19 @@ var DOCX = (function () {
     e.textContent = "→ Robot tự tính số dư Quỹ \"Vì người nghèo\" cuối kỳ: " + ENGINE.fmtNum((dk || 0) + (vd || 0) - (ch || 0)) + " triệu đồng.";
   }
   function kiemTraNhap(org) {
-    var r = rec(org), ds = ENGINE.quyTac(r.values, cfg).filter(function (i) { return i.keys.some(function (k) { return FIELD_INDEX[k] && FIELD_INDEX[k].org === org; }); });
-    $$("[data-k]").forEach(function (o) { o.classList.remove("canh-bao", "co-loi"); });
-    ds.forEach(function (i) { if (i.muc === "goi_y") return; var o = $('[data-k="' + i.keys[0] + '"]'); if (o) o.classList.add(i.muc === "loi" ? "co-loi" : "canh-bao"); });
-    $$(".cau[data-keys]").forEach(function (c) {
-      var ks = c.getAttribute("data-keys").split(","), box = c.querySelector(".cau-canh"); box.innerHTML = "";
-      ds.filter(function (i) { return i.keys.some(function (k) { return ks.indexOf(k) >= 0; }); }).forEach(function (i) {
-        box.appendChild(el("div", { class: "canh" + (i.muc === "loi" ? " loi" : ""), text: (i.muc === "loi" ? "✖ " : i.muc === "goi_y" ? "• " : "⚠ ") + i.msg }));
-      });
-    });
+    danhGiaBieu(org);
+    var r = rec(org), ds = ENGINE.quyTac(r.values, cfg, ky).filter(function (i) { return i.org === org; });
     var kt = $("#ktNhap"); if (!kt) return;
     kt.innerHTML = "";
-    kt.appendChild(el("h2", { text: "Robot xem trước nội dung đang viết" }));
-    if (!ds.length) { kt.appendChild(el("div", { class: "mo-ta", html: "<span class='nhan ok'>Ổn</span> Chưa phát hiện điểm cần sửa." })); return; }
+    kt.appendChild(el("h2", { text: "Robot đánh giá nội dung đang viết" }));
+    if (!ds.length) { kt.appendChild(el("div", { class: "mo-ta", html: "<span class='nhan ok'>Đạt</span> Các mục đều đạt yêu cầu." })); return; }
     var ul = el("ul", { class: "ds-canh" });
-    ds.forEach(function (i) { ul.appendChild(el("li", {}, [el("span", { class: "nhan " + (i.muc === "loi" ? "loi" : i.muc === "goi_y" ? "" : "cb"), text: i.muc === "loi" ? "Lỗi" : i.muc === "goi_y" ? "Gợi ý" : "Cảnh báo" }), " " + i.msg])); });
+    var thuTu = { canh_bao: 0, goi_y: 1 };
+    ds.sort(function (a, b) { return (thuTu[a.muc] || 0) - (thuTu[b.muc] || 0); }).forEach(function (i) {
+      var li = el("li", { style: "cursor:pointer" }, [el("span", { class: "nhan " + (i.muc === "goi_y" ? "" : "cb"), text: i.loai }), " " + i.msg]);
+      li.addEventListener("click", function () { var c = $('.cau[data-keys="' + i.keys[0] + '"]'); if (c) { var det = c.closest("details"); if (det) det.open = true; c.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+      ul.appendChild(li);
+    });
     kt.appendChild(ul);
   }
   function goiTep(org) { var r = rec(org); return { app: "ROBOT_BAO_CAO_MTTQ", ver: 1, org: org, ky: { loai: ky.loai, so: ky.so, nam: ky.nam }, nguoiNhap: r.nguoiNhap || "", capNhat: r.capNhat || new Date().toISOString(), values: r.values }; }
@@ -1501,15 +1720,19 @@ var DOCX = (function () {
     var r = rec(org), ma = LS.get("rbc_ma_" + org, "");
     if (!Object.keys(r.values).length) { thongBao("Chưa có số liệu để gửi."); return; }
     if (!ma) { thongBao("Hãy nhập mã nhập liệu của tổ chức (do đồng chí tổng hợp cấp)."); return; }
-    var loi = ENGINE.quyTac(r.values, cfg).filter(function (i) { return i.muc === "loi" && FIELD_INDEX[i.keys[0]] && FIELD_INDEX[i.keys[0]].org === org; });
-    if (loi.length && !confirm("Robot phát hiện " + loi.length + " lỗi số liệu (xem khung kiểm tra cuối trang). Vẫn gửi?")) return;
+    var dg = ENGINE.danhGiaToChuc(org, r.values, cfg, ky);
+    var canSua = dg.ds.filter(function (x) { return x.trangThai === "chua_dat" || (x.trangThai === "chua_viet" && FIELD_INDEX[x.k].can === 2); });
+    if (canSua.length) {
+      var ds = canSua.slice(0, 8).map(function (x) { return "- " + x.t + ": " + (x.trangThai === "chua_viet" ? "chưa viết" : x.thieu.concat(x.canh.filter(function (c) { return c.muc === "canh_bao"; }).map(function (c) { return c.msg; })).join("; ")); });
+      if (!confirm("ROBOT ĐÁNH GIÁ: còn " + canSua.length + " mục chưa đạt yêu cầu\n\n" + ds.join("\n") + (canSua.length > 8 ? "\n..." : "") + "\n\nBấm HỦY để quay lại sửa (khuyên dùng).\nBấm OK nếu vẫn muốn gửi.")) { danhGiaBieu(org); var nut2 = $("#tongDG button"); if (nut2) nut2.click(); return; }
+    }
     if (nut) { nut.disabled = true; nut.textContent = "Đang gửi..."; }
     guiMayChu({ action: "gui", org: org, ma: ma, ky: { loai: ky.loai, so: ky.so, nam: ky.nam }, nguoiNhap: r.nguoiNhap || "", values: r.values })
       .then(function (kq) {
         if (!kq.ok) throw new Error(kq.loi || "Máy chủ từ chối");
         r.daGui = kq.capNhat; luuKho();
         var t = $("#trangThaiLuu"); if (t) t.textContent = "Đã lưu trên máy lúc " + gioVN(r.capNhat) + " · Đã gửi về MTTQ xã lúc " + gioVN(r.daGui);
-        thongBao("Đã gửi số liệu " + ENGINE.tenToChuc(org) + " kỳ " + kyTen() + " về MTTQ xã. Có thể sửa và gửi lại bất cứ lúc nào.", 5000);
+        thongBao("Đã gửi số liệu " + ENGINE.tenToChuc(org) + " kỳ " + kyTen() + " về MTTQ xã" + (canSua.length ? " (còn " + canSua.length + " mục chưa đạt, robot đã báo cho đồng chí tổng hợp)" : "") + ". Có thể sửa và gửi lại bất cứ lúc nào.", 6000);
       })
       .catch(function (e) { thongBao("Chưa gửi được: " + e.message + ". Kiểm tra mạng hoặc dùng Xuất tệp.", 6000); })
       .then(function () { if (nut) { nut.disabled = false; nut.textContent = "Gửi số liệu về MTTQ xã"; } });
@@ -1591,11 +1814,18 @@ var DOCX = (function () {
   function thangCuaKy() {
     var i = ENGINE.kyInfo(ky); return i.thangCo || [];
   }
+  function oDanhGia(org, r) {
+    if (!r) return el("td", { text: "" });
+    var dg = ENGINE.danhGiaToChuc(org, r.values, cfg, ky), canSua = dg.dem.chua_dat + dg.chuaVietBB;
+    var td = el("td", {}, [el("span", { class: "nhan " + (canSua ? "cb" : "ok"), text: canSua ? "Chưa đạt " + canSua + " mục" : "Đạt yêu cầu" }), el("div", { class: "goi-y", text: "Đạt " + dg.dat + "/" + dg.tong + " mục" })]);
+    if (canSua) td.title = dg.ds.filter(function (x) { return x.trangThai === "chua_dat" || (x.trangThai === "chua_viet" && FIELD_INDEX[x.k].can === 2); }).map(function (x) { return x.t + ": " + (x.trangThai === "chua_viet" ? "chưa viết" : x.thieu.concat(x.canh.map(function (c) { return c.msg; })).join("; ")); }).join("\n");
+    return td;
+  }
   function veTongHop() {
     var root = $("#tTH"); if (!root) return; root.innerHTML = "";
     var key = kyKey();
     /* bảng trạng thái */
-    var bang = el("table", { class: "bang" }, [el("tr", {}, ["Tổ chức", "Trạng thái", "Nguồn", "Người nhập", "Cập nhật", "Số mục", ""].map(function (h) { return el("th", { text: h }); }))]);
+    var bang = el("table", { class: "bang" }, [el("tr", {}, ["Tổ chức", "Trạng thái", "Nguồn", "Người nhập", "Cập nhật", "Robot đánh giá", ""].map(function (h) { return el("th", { text: h }); }))]);
     var du = 0;
     SCHEMA.forEach(function (g) {
       var r = recCo(g.id), dm = demDaNhap(g.id, r ? r.values : {});
@@ -1604,7 +1834,7 @@ var DOCX = (function () {
         el("td", {}, [el("b", { style: "color:" + g.mau, text: g.ngan })]),
         el("td", {}, [el("span", { class: "nhan " + (r ? "ok" : "cb"), text: r ? "Đã có" : "Chưa có" })]),
         el("td", { text: r ? ({ nhap: "Nhập trên máy này", tep: "Tệp: " + (r.tenTep || ""), congdon: "Cộng dồn các tháng", mau: "Dữ liệu mẫu", maychu: "Máy chủ" }[r.nguon] || "") : "" }),
-        el("td", { text: r ? r.nguoiNhap || "" : "" }), el("td", { text: r ? gioVN(r.capNhat) : "" }), el("td", { text: dm.n + "/" + dm.t }),
+        el("td", { text: r ? r.nguoiNhap || "" : "" }), el("td", { text: r ? gioVN(r.capNhat) : "" }), oDanhGia(g.id, r),
         el("td", {}, [el("button", { class: "nut nho", text: "Mở", onclick: function () { orgChon = g.id; LS.set("rbc_org", orgChon); moThe("tNhap"); } })])
       ]));
     });
@@ -1657,7 +1887,7 @@ var DOCX = (function () {
         } })]));
     }
     /* kiểm tra chung */
-    var d = hopNhat(), qt = ENGINE.quyTac(d, cfg);
+    var d = hopNhat(), qt = ENGINE.quyTac(d, cfg, ky);
     var kt = el("div", { class: "khung" }, [el("h2", { text: "Robot kiểm tra logic số liệu toàn xã (" + qt.length + ")" })]);
     if (!qt.length) kt.appendChild(el("div", { class: "mo-ta", text: Object.keys(d).length ? "Không phát hiện mâu thuẫn." : "Chưa có số liệu." }));
     else { var ul = el("ul", { class: "ds-canh" }); qt.forEach(function (i) { ul.appendChild(el("li", {}, [el("span", { class: "nhan " + (i.muc === "loi" ? "loi" : "cb"), text: i.muc === "loi" ? "Lỗi" : i.muc === "goi_y" ? "Gợi ý" : "Cảnh báo" }), " " + ENGINE.tenToChuc(i.org) + ": " + i.msg])); }); kt.appendChild(ul); }
@@ -1739,7 +1969,7 @@ var DOCX = (function () {
     Promise.resolve().then(function () { dang(0); return cho(250); })
       .then(function () { xong(0, Object.keys(d).length + " mục đã viết"); dang(1); return cho(300); })
       .then(function () { r = ENGINE.viet(d, cfg, ky, { seed: seed, doDai: cfg.doDai, denNgay: ngayVN(m.denNgay) }); xong(1, r.blocks.filter(function (b) { return b && b.text; }).length + " đoạn"); dang(2); return cho(300); })
-      .then(function () { i1 = ENGINE.kiemTra(r.blocks, d, r.ctx); lt = ENGINE.quyTac(d, cfg); xong(2, i1.length + " điểm cần xem"); dang(3); return cho(250); })
+      .then(function () { i1 = ENGINE.kiemTra(r.blocks, d, r.ctx); lt = ENGINE.quyTac(d, cfg, ky); xong(2, i1.length + " điểm cần xem"); dang(3); return cho(250); })
       .then(function () { fixed = ENGINE.tuSua(r.blocks); xong(3, "đã sửa " + fixed + " đoạn"); dang(4); return cho(250); })
       .then(function () { i2 = ENGINE.kiemTra(r.blocks, d, r.ctx); xong(4, i2.length ? "còn " + i2.length + " điểm" : "đạt"); dang(5); return cho(150); })
       .then(function () {
@@ -1797,7 +2027,7 @@ var DOCX = (function () {
     var ul = el("ul", { class: "ds-kt" });
     ds.forEach(function (x) {
       var nh = x.muc === "loi" ? ["loi", "Lỗi"] : x.muc === "canh_bao" ? ["cb", "Cảnh báo"] : ["", "Gợi ý"];
-      var li = el("li", {}, [el("span", { class: "nhan " + nh[0], text: nh[1] }), el("b", { text: x.loai + ": " }), x.msg]);
+      var li = el("li", {}, [el("span", { class: "nhan " + nh[0], text: nh[1] }), el("b", { text: x.loai + ": " }), (x.org ? ENGINE.tenToChuc(x.org) + " – " : "") + x.msg]);
       li.addEventListener("click", function () {
         if (x.block !== undefined) { var p = $('[data-b="' + x.block + '"]'); if (p) { p.scrollIntoView({ behavior: "smooth", block: "center" }); p.classList.add("danh-dau"); setTimeout(function () { p.classList.remove("danh-dau"); }, 2500); } }
         else if (x.keys || x.key) { var k = x.key || x.keys[0]; orgChon = FIELD_INDEX[k].org; LS.set("rbc_org", orgChon); moMuc[FIELD_INDEX[k].sec] = true; moThe("tNhap"); setTimeout(function () { var o = $('[data-k="' + k + '"]'); if (o) { o.scrollIntoView({ block: "center" }); var inp = o.matches("input") ? o : o.querySelector("input,textarea,select"); if (inp) inp.focus(); } }, 50); }
