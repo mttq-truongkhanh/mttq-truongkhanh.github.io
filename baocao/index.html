@@ -185,17 +185,25 @@ textarea.lenh{width:100%;min-height:200px;border:1px solid var(--vien);border-ra
 .cau-dem{margin-left:auto}
 .cau-hoi{margin:6px 0 10px;padding:8px 12px;background:#f6f7f9;border-left:3px solid #c9ced6;border-radius:0 6px 6px 0;color:#39414b;font-size:14.5px}
 .tra-loi{display:flex;flex-direction:column;gap:10px}
-.nhan-tl{font-size:12px;font-weight:700;color:var(--chu-phu);text-transform:uppercase;letter-spacing:.5px}
-.cau-tl{margin:0;font-size:15.5px;line-height:2.35;text-align:justify}
-input.o-so{border:0;border-bottom:2px dashed #aab2bc;background:#fffbea;padding:1px 6px;margin:0 2px;text-align:center;font-weight:700;color:var(--do-dam);border-radius:4px 4px 0 0;outline:0;font-size:15.5px;line-height:1.5;max-width:60vw}
-input.o-so:focus{border-bottom-style:solid;border-bottom-color:var(--do);background:#fff;box-shadow:0 2px 0 0 var(--do-nhat)}
-input.o-so.co{border-bottom-style:solid;border-bottom-color:var(--xanh);background:#f3faf3}
-input.o-so.canh-bao{border-bottom-color:#e39a2d!important;background:#fff6e8}
-input.o-so.co-loi{border-bottom-color:var(--loi)!important;background:#fdecea}
+.ds-dong{display:flex;flex-direction:column;border:1px solid var(--vien);border-radius:8px;overflow:hidden}
+.dong-so{display:flex;align-items:center;gap:14px;padding:7px 12px;border-top:1px solid #eef0f3;background:#fff;cursor:text;margin:0}
+.dong-so:first-child{border-top:0}
+.dong-so:nth-child(even){background:#fafbfc}
+.dong-so:focus-within{background:#fff8f7}
+.dong-ten{flex:1;font-size:15px;line-height:1.45;color:#1f2328}
+.dong-so.phu .dong-ten{padding-left:24px;color:#39414b}
+.dong-o{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+input.o-dong{width:8.5em;padding:6px 9px;border:1px solid #c9ced6;border-radius:6px;text-align:right;font-weight:700;font-size:15.5px;color:var(--do-dam);background:#fffdf3;outline:0}
+input.o-dong.chu{width:15em;text-align:left;font-weight:500}
+input.o-dong:focus{border-color:var(--do);box-shadow:0 0 0 3px var(--do-nhat);background:#fff}
+input.o-dong.co{border-color:var(--xanh);background:#f3faf3}
+input.o-dong.canh-bao{border-color:#e39a2d!important;background:#fff6e8}
+input.o-dong.co-loi{border-color:var(--loi)!important;background:#fdecea}
+.dong-dv{width:6.8em;font-size:13.5px;color:var(--chu-phu)}
 .cau-canh .canh{font-size:13px;margin-top:6px}
 .tinh{color:var(--xanh);font-weight:600}
 .o-nguoi{border:1px solid var(--vien);border-radius:8px;padding:7px 10px;min-width:220px}
-@media(max-width:600px){.cau-tl,input.o-so{font-size:16px}.cau-tl{text-align:left}.cau{padding:10px}.than-cau{padding:4px 6px 10px}.o-nguoi{min-width:0;width:100%}}
+@media(max-width:600px){.dong-so{flex-wrap:wrap;gap:6px}.dong-ten{flex-basis:100%}.dong-so.phu .dong-ten{padding-left:14px}.dong-o{width:100%}input.o-dong,input.o-dong.chu{flex:1 1 auto;width:auto;min-width:0;font-size:16px}.dong-dv{width:auto;white-space:nowrap}.dong-dv:empty{display:none}.cau{padding:10px}.than-cau{padding:4px 6px 10px}.o-nguoi{min-width:0;width:100%}}
 
 </style>
 </head>
@@ -748,19 +756,19 @@ var CAU_HOI = {
       them: ["mt_chiDaoNoiBat"] }
   ],
   MT3: [
-    { t: "Tổ chức, cán bộ, kiểm tra, thi đua - khen thưởng",
+    { t: "Công tác tổ chức, cán bộ, kiểm tra, thi đua - khen thưởng",
       hoi: "Nêu rõ việc kiện toàn Ban Công tác Mặt trận ấp, hội nghị hiệp thương; số Trưởng Ban Công tác Mặt trận được bồi dưỡng, lượt cán bộ được cử tập huấn; số cuộc kiểm tra; số tập thể, cá nhân được MTTQ, UBND xã khen thưởng; việc nổi bật về tổ chức, cán bộ.",
       tl: "Kiện toàn Ban Công tác Mặt trận {mt_kienToanBCTMT} ấp; tổ chức {mt_hiepThuong} hội nghị hiệp thương; bồi dưỡng {mt_boiDuongTB} Trưởng Ban Công tác Mặt trận; cử {mt_tapHuanLuot} lượt cán bộ đi tập huấn, bồi dưỡng; kiểm tra {mt_kiemTra} cuộc; khen thưởng {mt_khenTT} tập thể, {mt_khenCN} cá nhân.[[L| Có {mt_bctmtTot} Ban Công tác Mặt trận ấp xếp loại hoàn thành tốt nhiệm vụ trở lên.]]",
       them: ["mt_toChucNoiBat"] }
   ],
   MT4: [
-    { t: "Quỹ \"Vì người nghèo\", Quỹ cứu trợ (kế toán trả lời)",
+    { t: "Quỹ \"Vì người nghèo\", Quỹ cứu trợ (kế toán nhập)",
       hoi: "Nêu rõ số dư Quỹ \"Vì người nghèo\" đầu kỳ, số vận động và số chi trong kỳ, nội dung chi chủ yếu; số vận động, số chi Quỹ cứu trợ. Robot tự tính số dư cuối kỳ.",
       tl: "Quỹ \"Vì người nghèo\": số dư đầu kỳ {mt_vnnDauKy} triệu đồng; vận động trong kỳ {mt_vnnVanDong} triệu đồng[[L| (chỉ tiêu cả năm {mt_vnnChiTieu} triệu đồng)]]; chi {mt_vnnChi} triệu đồng. Quỹ cứu trợ: vận động {mt_ctVanDong} triệu đồng, chi {mt_ctChi} triệu đồng.",
       them: ["mt_vnnChiND"], tinh: "quy" }
   ],
   MT5: [
-    { t: "Chuyển đổi số, thông tin trên không gian mạng",
+    { t: "Công tác chuyển đổi số, thông tin trên không gian mạng",
       hoi: "Nêu rõ số tin, bài, video đã đăng và lượt xem, tương tác; số tổ chức có fanpage hoạt động, số nhóm Zalo ấp được duy trì; số hồ sơ được số hóa, tỷ lệ văn bản điện tử, ký số; lượt tương tác trên \"Mặt trận số\"; việc nổi bật về chuyển đổi số.",
       tl: "Đăng tải {mt_tinBai} tin, bài, video, infographic với {mt_luotXem} lượt xem, tương tác; {mt_fanpage} tổ chức có fanpage hoạt động; duy trì {mt_zaloAp} nhóm Zalo ấp; số hóa {mt_soHoa} hồ sơ, tài liệu; tỷ lệ văn bản điện tử, ký số đạt {mt_vbDienTu}%; ghi nhận {mt_matTranSo} lượt tương tác, phản ánh trên \"Mặt trận số\".",
       them: ["mt_cdsNoiBat"] }
@@ -781,20 +789,20 @@ var CAU_HOI = {
 
   /* ------------------ HỘI NÔNG DÂN ------------------ */
   ND1: [
-    { t: "Tuyên truyền, sinh hoạt, tập huấn",
+    { t: "Công tác tuyên truyền, sinh hoạt, tập huấn",
       hoi: "Nêu rõ tổng số cuộc tuyên truyền, sinh hoạt, tập huấn do Hội chủ trì hoặc phối hợp tổ chức; có bao nhiêu lượt cán bộ, hội viên, Nhân dân tham dự; nội dung tuyên truyền, tập huấn chủ yếu.",
       tl: "Tổ chức {nd_ttCuoc} cuộc tuyên truyền, sinh hoạt, tập huấn (trong đó Hội chủ trì {nd_ttChuTri} cuộc; tập huấn, chuyển giao khoa học kỹ thuật {nd_tapHuanKT} cuộc), với {nd_ttLuot} lượt cán bộ, hội viên, Nhân dân tham dự.",
       them: ["nd_ttNoiDung"] },
-    { t: "Xây dựng tổ chức Hội, phát triển hội viên",
+    { t: "Công tác xây dựng tổ chức Hội, phát triển hội viên",
       hoi: "Nêu rõ số hội viên đầu kỳ, số kết nạp mới so với chỉ tiêu, số xóa tên qua rà soát, tổng số hội viên hiện nay và số chi hội; tỷ lệ thu hội phí, tỷ lệ sinh hoạt; số cuộc kiểm tra, giám sát của Hội; số hội viên ưu tú giới thiệu cho Đảng; khen thưởng của ngành dọc cấp trên.",
       tl: "Đầu kỳ có {nd_hvDauKy} hội viên; kết nạp mới {nd_hvMoi} hội viên/chỉ tiêu {nd_hvChiTieu} hội viên; xóa tên qua rà soát {nd_hvXoa} hội viên; hiện có {nd_hvTong} hội viên trong {nd_chiHoi} chi hội.[[L| Có {nd_chiHoiTot} chi hội xếp loại hoàn thành tốt nhiệm vụ trở lên; đối tượng tập hợp theo điều lệ {nd_doiTuong} người.]] Thu hội phí đạt {nd_hoiPhi}%; tỷ lệ hội viên sinh hoạt {nd_sinhHoat}%. Kiểm tra, giám sát {nd_kiemTra} cuộc, trong đó giám sát do Hội chủ trì {nd_giamSat} cuộc. Giới thiệu {nd_gtDang} hội viên ưu tú cho Đảng. Được khen thưởng {nd_khenTT} tập thể, {nd_khenCN} cá nhân." },
     { t: "Phong trào sản xuất, kinh doanh giỏi; kinh tế tập thể",
       hoi: "Nêu rõ số hộ sản xuất, kinh doanh giỏi các cấp; số hợp tác xã, tổ hợp tác, câu lạc bộ, chi tổ hội nghề nghiệp thành lập mới; số mô hình sản xuất hiệu quả và diện tích; sản lượng nông sản được kết nối tiêu thụ; giá trị giống, vật tư được cung ứng.",
       tl: "Có {nd_sxkdXa} hộ đạt sản xuất, kinh doanh giỏi cấp xã, {nd_sxkdTP} hộ cấp thành phố, {nd_sxkdTW} hộ cấp Trung ương. Thành lập mới {nd_htxMoi} hợp tác xã, {nd_thtMoi} tổ hợp tác ({nd_thtTV} thành viên), {nd_clbMoi} câu lạc bộ, chi, tổ hội nghề nghiệp. Duy trì, nhân rộng {nd_moHinh} mô hình sản xuất hiệu quả trên {nd_moHinhHa} ha; kết nối tiêu thụ {nd_tieuThu} tấn nông sản; cung ứng giống, vật tư, chế phẩm trị giá {nd_vatTu} triệu đồng." },
-    { t: "Hỗ trợ vốn, bảo hiểm cho hội viên",
+    { t: "Công tác hỗ trợ vốn, bảo hiểm cho hội viên",
       hoi: "Nêu rõ số tiền giải ngân và số hộ vay Quỹ Hỗ trợ nông dân, dư nợ hiện nay; dư nợ, số hộ vay và tỷ lệ nợ quá hạn vốn ủy thác Ngân hàng Chính sách xã hội; kết quả vận động bảo hiểm xã hội tự nguyện, tỷ lệ hội viên có bảo hiểm y tế.",
       tl: "Quỹ Hỗ trợ nông dân giải ngân {nd_quyGN} triệu đồng cho {nd_quyGNHo} hộ; dư nợ hiện nay {nd_quyDuNo} triệu đồng với {nd_quyDuNoHo} hộ. Vốn ủy thác Ngân hàng Chính sách xã hội dư nợ {nd_utDuNo} tỷ đồng, {nd_utHo} hộ vay, nợ quá hạn {nd_utQuaHan}%. Vận động {nd_bhxh} người tham gia bảo hiểm xã hội tự nguyện (chỉ tiêu {nd_bhxhChiTieu} người); {nd_bhyt}% hội viên có bảo hiểm y tế." },
-    { t: "An sinh, nông thôn mới, môi trường, chuyển đổi số",
+    { t: "Công tác an sinh, xây dựng nông thôn mới, môi trường, chuyển đổi số",
       hoi: "Nêu rõ số phần quà, giá trị, số gạo hỗ trợ hội viên khó khăn; số công trình giao thông nông thôn phối hợp xây dựng và giá trị; diện tích đất, số tiền hội viên hiến tặng, đóng góp; khối lượng bao bì thuốc bảo vệ thực vật thu gom; số lượt hội viên được hướng dẫn kỹ năng số; hoạt động nổi bật khác.",
       tl: "Hỗ trợ {nd_quaPhan} phần quà trị giá {nd_quaGiaTri} triệu đồng và {nd_gao} kg gạo cho hội viên, nông dân khó khăn. Phối hợp xây dựng {nd_congTrinh} công trình giao thông nông thôn trị giá {nd_congTrinhGT} triệu đồng; hội viên hiến {nd_hienDat} m² đất, đóng góp {nd_dongGop} triệu đồng tu sửa đường, công trình. Thu gom {nd_baoBi} kg bao bì thuốc bảo vệ thực vật. Hướng dẫn kỹ năng số, cài đặt ứng dụng cho {nd_kyNangSo} lượt hội viên.",
       them: ["nd_noiBat"] },
@@ -803,11 +811,11 @@ var CAU_HOI = {
       them: ["nd_nhiemVuToi"] }
   ],
   ND2: [
-    { t: "Giám sát, phản biện xã hội, góp ý xây dựng Đảng, chính quyền",
+    { t: "Công tác giám sát, phản biện xã hội, góp ý xây dựng Đảng, chính quyền",
       hoi: "Nêu rõ tổng số cuộc giám sát do Mặt trận chủ trì, phối hợp (không tính các cuộc do các Hội chủ trì); nội dung giám sát; số kiến nghị sau giám sát và số đã được giải quyết; số hội nghị phản biện xã hội, số văn bản dự thảo được góp ý; lượt góp ý xây dựng Đảng, chính quyền; số phiếu khảo sát sự hài lòng của Nhân dân.",
       tl: "Mặt trận chủ trì, phối hợp {gs_tong} cuộc giám sát (trong đó chủ trì {gs_chuTri} cuộc); qua giám sát kiến nghị {gs_kn} nội dung, đã được giải quyết {gs_knGQ} nội dung. Tổ chức {gs_pbHN} hội nghị phản biện xã hội, góp ý {gs_gopYVB} văn bản dự thảo; {gs_gopYDang} lượt góp ý xây dựng Đảng, chính quyền, đảng viên; lấy {gs_haiLong} phiếu khảo sát sự hài lòng của Nhân dân.",
       them: ["gs_noiDung", "gs_noiBat"] },
-    { t: "Tiếp xúc cử tri, đối thoại với Nhân dân",
+    { t: "Công tác tiếp xúc cử tri, đối thoại với Nhân dân",
       hoi: "Nêu rõ số hội nghị tiếp xúc cử tri và lượt cử tri tham dự; số ý kiến, kiến nghị được tổng hợp, số nội dung được giải trình tại hội nghị, số chuyển cấp có thẩm quyền, số đã có văn bản trả lời; lĩnh vực cử tri kiến nghị nhiều; số hội nghị đối thoại, diễn đàn và kết quả \"Tháng nghe dân nói\".",
       tl: "Phối hợp tổ chức {tx_cuoc} hội nghị tiếp xúc cử tri với {tx_luot} lượt cử tri tham dự; tổng hợp {tx_yKien} ý kiến, kiến nghị; giải trình ngay tại hội nghị {tx_giaiTrinh} nội dung, chuyển cấp có thẩm quyền {tx_chuyen} nội dung; đến nay đã có văn bản trả lời, giải quyết {tx_daTL} kiến nghị. Tổ chức {dv_doiThoai} hội nghị đối thoại, diễn đàn lắng nghe ý kiến Nhân dân với {dv_doiThoaiLuot} lượt người tham dự; {dv_ngheDanAp} ấp tổ chức \"Tháng nghe dân nói\" với {dv_ngheDanLuot} lượt người tham dự.",
       them: ["tx_linhVuc"] },
@@ -819,17 +827,17 @@ var CAU_HOI = {
 
   /* ------------------ HỘI LIÊN HIỆP PHỤ NỮ ------------------ */
   PN1: [
-    { t: "Tuyên truyền, hoạt động văn hóa",
+    { t: "Công tác tuyên truyền, hoạt động văn hóa",
       hoi: "Nêu rõ tổng số cuộc tuyên truyền do Hội chủ trì hoặc phối hợp tổ chức; có bao nhiêu lượt hội viên, phụ nữ, Nhân dân tham dự; nội dung tuyên truyền chủ yếu; số hội thi, hoạt động văn hóa, văn nghệ, thể thao và tên hoạt động tiêu biểu.",
       tl: "Tổ chức {pn_ttCuoc} cuộc tuyên truyền (trong đó Hội chủ trì {pn_ttChuTri} cuộc), với {pn_ttLuot} lượt hội viên, phụ nữ, Nhân dân tham dự; tổ chức {pn_hoiThi} hội thi, hoạt động văn hóa, văn nghệ, thể thao.",
       them: ["pn_ttNoiDung", "pn_hoiThiTen"] },
-    { t: "Xây dựng tổ chức Hội, phát triển hội viên",
+    { t: "Công tác xây dựng tổ chức Hội, phát triển hội viên",
       hoi: "Nêu rõ số hội viên đầu kỳ, số kết nạp mới so với chỉ tiêu, số xóa tên, tổng số hội viên hiện nay và số chi hội; số cuộc giám sát do Hội chủ trì; số hội viên ưu tú giới thiệu cho Đảng; khen thưởng của ngành dọc cấp trên.",
       tl: "Đầu kỳ có {pn_hvDauKy} hội viên; kết nạp mới {pn_hvMoi} hội viên/chỉ tiêu {pn_hvChiTieu} hội viên; xóa tên qua rà soát {pn_hvXoa} hội viên; hiện có {pn_hvTong} hội viên trong {pn_chiHoi} chi hội.[[L| Có {pn_chiHoiTot} chi hội xếp loại hoàn thành tốt nhiệm vụ trở lên; đối tượng tập hợp theo điều lệ {pn_doiTuong} người.]] Giám sát do Hội chủ trì {pn_giamSat} cuộc. Giới thiệu {pn_gtDang} hội viên ưu tú cho Đảng. Được khen thưởng {pn_khenTT} tập thể, {pn_khenCN} cá nhân." },
-    { t: "Chăm lo, hỗ trợ phụ nữ và trẻ em",
+    { t: "Công tác chăm lo, hỗ trợ phụ nữ và trẻ em",
       hoi: "Nêu rõ số phần quà, giá trị quà tặng gia đình chính sách, hộ nghèo, hội viên khó khăn do Hội vận động; số ấp duy trì \"Gian hàng 0 đồng\" và số quần áo, quà đã trao; số trẻ em có hoàn cảnh khó khăn được nhận đỡ đầu.",
       tl: "Thăm, tặng {pn_quaPhan} phần quà trị giá {pn_quaGiaTri} triệu đồng; {pn_gh0dAp} ấp duy trì \"Gian hàng 0 đồng\" với {pn_gh0dQuanAo} bộ quần áo, {pn_gh0dQua} phần quà; nhận đỡ đầu {pn_meDoDau} trẻ em có hoàn cảnh khó khăn (\"Mẹ đỡ đầu\")." },
-    { t: "Hỗ trợ phụ nữ phát triển kinh tế",
+    { t: "Công tác hỗ trợ phụ nữ phát triển kinh tế",
       hoi: "Nêu rõ số tổ, nhóm, câu lạc bộ thành lập mới và đang duy trì, số thành viên; số hộ kinh doanh nữ được hỗ trợ; số tổ vay vốn ủy thác, dư nợ, số thành viên, tỷ lệ nợ quá hạn; kết quả phối hợp với Quỹ tín dụng nhân dân.",
       tl: "Thành lập mới {pn_toMoi} tổ, nhóm, câu lạc bộ với {pn_toMoiTV} thành viên; duy trì {pn_toDuyTri} tổ với {pn_toDuyTriTV} thành viên; hỗ trợ {pn_hoKD} hộ kinh doanh nữ. Quản lý {pn_utTo} tổ vay vốn ủy thác, dư nợ {pn_utDuNo} tỷ đồng, {pn_utTV} thành viên, nợ quá hạn {pn_utQuaHan}%. Phối hợp Quỹ tín dụng nhân dân duy trì {pn_qtdTo} tổ với {pn_qtdTV} thành viên, số tiền vay {pn_qtdTien} triệu đồng." },
     { t: "Xây dựng gia đình, bảo vệ môi trường, chuyển đổi số",
@@ -851,10 +859,10 @@ var CAU_HOI = {
       hoi: "Nêu rõ lượt thăm hỏi, gặp gỡ người có uy tín, chức sắc, chức việc tôn giáo, cơ sở thờ tự; số ấp rà soát, thực hiện hương ước, quy ước; số hội nghị Nhân dân, hội nghị thực hiện dân chủ; số ý kiến qua hòm thư góp ý; số ấp tổ chức bầu Trưởng ấp; hoạt động nổi bật trong đồng bào dân tộc, tôn giáo.",
       tl: "Thăm hỏi, gặp gỡ {dc_uyTin} lượt người có uy tín, chức sắc, chức việc tôn giáo; thăm, chúc mừng cơ sở thờ tự, lễ trọng tôn giáo {dc_leHoi} lượt. Hướng dẫn {dc_huongUoc} ấp rà soát, thực hiện hương ước, quy ước; tổ chức {dc_hnND} hội nghị Nhân dân, hội nghị thực hiện dân chủ ở cơ sở; tiếp nhận {dc_homThu} ý kiến qua hòm thư góp ý, kênh phản ánh số; {dc_bauTruongAp} ấp tổ chức bầu Trưởng ấp.",
       them: ["dc_dtgNoiBat"] },
-    { t: "Ban Thanh tra nhân dân, Ban Giám sát đầu tư của cộng đồng",
+    { t: "Hoạt động của Ban Thanh tra nhân dân, Ban Giám sát đầu tư của cộng đồng",
       hoi: "Nêu rõ số cuộc giám sát và số kiến nghị của Ban Thanh tra nhân dân; số công trình được Ban Giám sát đầu tư của cộng đồng giám sát; số tổ giám sát cộng đồng ở khu dân cư đang hoạt động.",
       tl: "Ban Thanh tra nhân dân giám sát {dc_ttndGS} cuộc, kiến nghị {dc_ttndKN} nội dung; Ban Giám sát đầu tư của cộng đồng giám sát {dc_gsdtCT} công trình; duy trì {dc_toGSCD} tổ giám sát cộng đồng ở khu dân cư." },
-    { t: "Tiếp công dân, giải quyết đơn thư, hòa giải ở cơ sở",
+    { t: "Công tác tiếp công dân, giải quyết đơn thư, hòa giải ở cơ sở",
       hoi: "Nêu rõ lượt tiếp công dân tại trụ sở MTTQ và lượt phối hợp tiếp công dân với Chủ tịch UBND xã; số đơn thư tiếp nhận (ghi 0 nếu không có), đã chuyển, đã giải quyết; số vụ việc hòa giải ở cơ sở toàn xã và số vụ hòa giải thành; việc nổi bật khác.",
       tl: "Tiếp {dc_tiepDan} lượt công dân tại trụ sở MTTQ, phối hợp tiếp công dân với Chủ tịch UBND xã {dc_tiepDanPH} lượt; tiếp nhận {dc_donNhan} đơn khiếu nại, tố cáo, kiến nghị, phản ánh, đã chuyển cơ quan có thẩm quyền {dc_donChuyen} đơn, đã được giải quyết {dc_donGQ} đơn. Hòa giải ở cơ sở (toàn xã) {dc_hgVu} vụ, hòa giải thành {dc_hgThanh} vụ.",
       them: ["dc_noiBat"] }
@@ -862,20 +870,20 @@ var CAU_HOI = {
 
   /* ------------------ ĐOÀN THANH NIÊN ------------------ */
   DT1: [
-    { t: "Tuyên truyền, giáo dục chính trị, tư tưởng",
+    { t: "Công tác tuyên truyền, giáo dục chính trị, tư tưởng",
       hoi: "Nêu rõ tổng số cuộc tuyên truyền, giáo dục do Đoàn chủ trì hoặc phối hợp tổ chức; có bao nhiêu lượt đoàn viên, thanh thiếu nhi, Nhân dân tham dự; nội dung tuyên truyền, giáo dục chủ yếu; số thành viên Câu lạc bộ Lý luận trẻ và cốt cán nắm tình hình tư tưởng.",
       tl: "Tổ chức {dt_ttCuoc} cuộc tuyên truyền, giáo dục (trong đó Đoàn chủ trì {dt_ttChuTri} cuộc), với {dt_ttLuot} lượt đoàn viên, thanh thiếu nhi, Nhân dân tham dự. Câu lạc bộ Lý luận trẻ có {dt_clbLLT} thành viên; {dt_cotCan} cốt cán nắm tình hình tư tưởng thanh thiếu niên.",
       them: ["dt_ttNoiDung"] },
-    { t: "Xây dựng tổ chức Đoàn, Hội Liên hiệp Thanh niên",
+    { t: "Công tác xây dựng tổ chức Đoàn, Hội Liên hiệp Thanh niên",
       hoi: "Nêu rõ số đoàn viên đầu kỳ, số kết nạp mới so với chỉ tiêu, số xóa tên, số trưởng thành Đoàn, tổng số đoàn viên hiện nay và số tổ chức Đoàn trực thuộc; số hội viên Hội Liên hiệp Thanh niên; số đoàn viên ưu tú giới thiệu cho Đảng và được kết nạp; số cuộc giám sát; khen thưởng.",
       tl: "Đầu kỳ có {dt_dvDauKy} đoàn viên; kết nạp {dt_dvMoi} đoàn viên/chỉ tiêu {dt_dvChiTieu} đoàn viên; xóa tên {dt_dvXoa} đoàn viên; trưởng thành Đoàn {dt_dvTruongThanh} đoàn viên; hiện có {dt_dvTong} đoàn viên trong {dt_toChuc} tổ chức Đoàn trực thuộc.[[L| Có {dt_chiDoanTot} chi đoàn xếp loại hoàn thành tốt nhiệm vụ trở lên; tổng số thanh niên trên địa bàn {dt_thanhNien} người.]] Hội Liên hiệp Thanh niên có {dt_hlhtnTong} hội viên. Giới thiệu {dt_gtDang} đoàn viên ưu tú cho Đảng, {dt_ketNapDang} đồng chí được kết nạp. Giám sát do Đoàn chủ trì {dt_giamSat} cuộc. Được khen thưởng {dt_khenTT} tập thể, {dt_khenCN} cá nhân." },
-    { t: "Tình nguyện, an sinh",
+    { t: "Hoạt động tình nguyện, an sinh",
       hoi: "Nêu rõ lượt đoàn viên tham gia tình nguyện; số công trình, phần việc thanh niên và giá trị; chiều dài đường được vệ sinh, trồng hoa; số phần quà, giá trị quà do Đoàn vận động.",
       tl: "Hoạt động tình nguyện thu hút {dt_tnLuot} lượt đoàn viên, thanh niên; thực hiện {dt_congTrinh} công trình, phần việc thanh niên trị giá {dt_congTrinhGT} triệu đồng; vệ sinh, trồng hoa {dt_duongVS} m đường; trao {dt_quaPhan} phần quà trị giá {dt_quaGiaTri} triệu đồng." },
-    { t: "Khởi nghiệp, việc làm, kỹ năng số",
+    { t: "Hỗ trợ khởi nghiệp, việc làm, kỹ năng số",
       hoi: "Nêu rõ số dự án khởi nghiệp được hỗ trợ; số hộ thanh niên được vay vốn và số tiền; lượt tư vấn hướng nghiệp; số người được nâng cao ngoại ngữ, tin học; số ý kiến đưa lên \"Ngân hàng ý kiến sáng tạo\"; lượt hỗ trợ kỹ năng số, VNeID và số thanh thiếu nhi được nâng cao kỹ năng số.",
       tl: "Hỗ trợ {dt_khoiNghiep} dự án khởi nghiệp; bình xét cho {dt_vayHo} hộ thanh niên vay {dt_vayTien} triệu đồng; tư vấn hướng nghiệp, việc làm {dt_huongNghiep} lượt; {dt_ngoaiNgu} người được nâng cao ngoại ngữ, tin học; đưa {dt_yKienST} ý kiến lên \"Ngân hàng ý kiến sáng tạo\". Hỗ trợ kỹ năng số, kích hoạt VNeID {dt_kyNangSo} lượt; {dt_kyNangSoTN} thanh thiếu nhi được nâng cao kỹ năng số." },
-    { t: "Văn hóa, thể thao, thiếu nhi, an ninh trật tự",
+    { t: "Hoạt động văn hóa, thể thao, thiếu nhi, an ninh trật tự",
       hoi: "Nêu rõ lượt tham gia các hoạt động văn hóa, thể thao, thiếu nhi; số đội hình thanh niên xung kích giữ gìn an ninh trật tự và số thành viên; hoạt động nổi bật khác của Đoàn.",
       tl: "Hoạt động văn hóa, thể thao, thiếu nhi thu hút {dt_vhttLuot} lượt; duy trì {dt_xungKich} đội hình thanh niên xung kích giữ gìn an ninh trật tự với {dt_xungKichTV} thành viên.",
       them: ["dt_noiBat"] },
@@ -884,7 +892,7 @@ var CAU_HOI = {
       them: ["dt_nhiemVuToi"] }
   ],
   DT2: [
-    { t: "Tuyên truyền của Mặt trận, đấu tranh phản bác quan điểm sai trái",
+    { t: "Công tác tuyên truyền của Mặt trận, đấu tranh phản bác quan điểm sai trái",
       hoi: "Nêu rõ số cuộc tuyên truyền do Mặt trận, Ban Công tác Mặt trận ấp chủ trì (không tính các cuộc do các Hội chủ trì) và lượt người tham dự; chủ đề tuyên truyền trọng tâm; số tin, bài, hoạt động đấu tranh phản bác quan điểm sai trái.",
       tl: "Mặt trận, Ban Công tác Mặt trận ấp chủ trì {pt_ttCuoc} cuộc tuyên truyền với {pt_ttLuot} lượt người tham dự; thực hiện {pt_phanBac} tin, bài, hoạt động đấu tranh phản bác quan điểm sai trái, thù địch.",
       them: ["pt_ttChuDe"] },
@@ -902,20 +910,20 @@ var CAU_HOI = {
 
   /* ------------------ HỘI CỰU CHIẾN BINH ------------------ */
   CCB1: [
-    { t: "Sinh hoạt, tuyên truyền, bảo vệ nền tảng tư tưởng",
+    { t: "Công tác tuyên truyền, sinh hoạt, bảo vệ nền tảng tư tưởng của Đảng",
       hoi: "Nêu rõ tổng số cuộc sinh hoạt, tuyên truyền do Hội chủ trì hoặc phối hợp tổ chức; có bao nhiêu lượt cán bộ, hội viên, Nhân dân tham dự; nội dung sinh hoạt, tuyên truyền chủ yếu; số hoạt động bảo vệ nền tảng tư tưởng của Đảng.",
       tl: "Tổ chức {ccb_ttCuoc} cuộc sinh hoạt, tuyên truyền (trong đó Hội chủ trì {ccb_ttChuTri} cuộc), với {ccb_ttLuot} lượt cán bộ, hội viên, Nhân dân tham dự; thực hiện {ccb_nq35} hoạt động bảo vệ nền tảng tư tưởng của Đảng.",
       them: ["ccb_ttNoiDung"] },
-    { t: "Xây dựng tổ chức Hội, phát triển hội viên",
+    { t: "Công tác xây dựng tổ chức Hội, phát triển hội viên",
       hoi: "Nêu rõ số hội viên đầu kỳ, số kết nạp mới so với chỉ tiêu, tổng số hội viên hiện nay (số là đảng viên) và số chi hội; số lớp tập huấn cán bộ Hội tham dự; tỷ lệ hội viên có bảo hiểm y tế; số cuộc giám sát do Hội chủ trì; số hội viên ưu tú giới thiệu cho Đảng; khen thưởng.",
       tl: "Đầu kỳ có {ccb_hvDauKy} hội viên; kết nạp mới {ccb_hvMoi} hội viên/chỉ tiêu {ccb_hvChiTieu} hội viên; hiện có {ccb_hvTong} hội viên (trong đó {ccb_hvDangVien} hội viên là đảng viên) trong {ccb_chiHoi} chi hội.[[L| Có {ccb_chiHoiTot} chi hội xếp loại hoàn thành tốt nhiệm vụ trở lên; đối tượng tập hợp theo điều lệ {ccb_doiTuong} người.]] Cán bộ Hội tham dự {ccb_tapHuan} lớp tập huấn; {ccb_bhyt}% hội viên có bảo hiểm y tế. Giám sát do Hội chủ trì {ccb_giamSat} cuộc. Giới thiệu {ccb_gtDang} hội viên ưu tú cho Đảng. Được khen thưởng {ccb_khenTT} tập thể, {ccb_khenCN} cá nhân." },
-    { t: "Tham gia giữ gìn an ninh trật tự, hòa giải",
+    { t: "Tham gia giữ gìn an ninh trật tự, hòa giải ở cơ sở",
       hoi: "Nêu rõ số cuộc tuần tra và lượt hội viên tham gia; số đối tượng được giáo dục, cảm hóa; số vụ hội viên tham gia hòa giải và số vụ thành; số nguồn tin có giá trị đã cung cấp; số quân nhân dự bị tham gia huấn luyện.",
       tl: "Tuần tra {ccb_tuanTra} cuộc với {ccb_tuanTraLuot} lượt hội viên; giáo dục, cảm hóa {ccb_camHoa} đối tượng; tham gia hòa giải {ccb_hgVu} vụ, hòa giải thành {ccb_hgThanh} vụ; cung cấp {ccb_nguonTin} nguồn tin có giá trị cho lực lượng chức năng; {ccb_duBi} quân nhân dự bị tham gia huấn luyện." },
     { t: "Phát triển kinh tế, giảm nghèo",
       hoi: "Nêu rõ số hộ hội viên nghèo, cận nghèo còn lại và số hộ thoát nghèo trong kỳ; vốn giúp nhau; số tổ, số hộ vay, dư nợ, tỷ lệ nợ quá hạn, nợ khoanh vốn ủy thác; số lao động được giải quyết việc làm.",
       tl: "Toàn Hội còn {ccb_hoNgheo} hộ nghèo, {ccb_hoCanNgheo} hộ cận nghèo (ghi 0 nếu không còn); {ccb_thoatNgheo} hộ thoát nghèo trong kỳ. Vốn giúp nhau {ccb_vonGN} triệu đồng cho {ccb_vonGNHV} hội viên; quản lý {ccb_utTo} tổ vay vốn ủy thác với {ccb_utHo} hộ, dư nợ {ccb_utDuNo} tỷ đồng, nợ quá hạn {ccb_utQuaHan}%, nợ khoanh {ccb_utKhoanh}%; giải quyết việc làm cho {ccb_viecLam} lao động." },
-    { t: "An sinh, nhà \"Nghĩa tình đồng đội\", môi trường",
+    { t: "Công tác an sinh, nhà \"Nghĩa tình đồng đội\", bảo vệ môi trường",
       hoi: "Nêu rõ số phần quà, giá trị quà do Hội vận động; số nhà \"Nghĩa tình đồng đội\" xây mới, sửa chữa và giá trị; số cây xanh, chiều dài phát hoang, trồng hoa; số hội viên được tư vấn sức khỏe; lượt hướng dẫn kỹ năng số; hoạt động nổi bật khác.",
       tl: "Tặng {ccb_quaPhan} phần quà trị giá {ccb_quaGiaTri} triệu đồng; xây mới {ccb_ntddMoi} căn, sửa chữa {ccb_ntddSua} căn nhà \"Nghĩa tình đồng đội\" trị giá {ccb_ntddGT} triệu đồng; trồng {ccb_trongCay} cây xanh, phát hoang {ccb_phatHoang} km lộ giới, trồng hoa {ccb_trongHoa} km đường; tư vấn, khám sức khỏe cho {ccb_tuVanSK} hội viên; hướng dẫn kỹ năng số {ccb_kyNangSo} lượt hội viên.",
       them: ["ccb_noiBat"] },
@@ -938,7 +946,7 @@ var CAU_HOI = {
       hoi: "Nêu rõ số nhà Đại đoàn kết xây mới, sửa chữa và giá trị (gồm cả nhà do các Hội vận động, không tính nhà \"Nghĩa tình đồng đội\"); số nhà đang thi công, số hồ sơ đề nghị hỗ trợ; nguồn hỗ trợ; số mô hình sinh kế, số hộ được hỗ trợ và giá trị; số công trình dân sinh được vận động và giá trị.",
       tl: "Hỗ trợ xây mới {as_nhaMoi} căn, sửa chữa {as_nhaSua} căn nhà Đại đoàn kết trị giá {as_nhaGT} triệu đồng; {as_nhaDangXay} căn đang thi công; lập {as_nhaHoSo} hồ sơ đề nghị hỗ trợ. Xây dựng {as_sinhKe} mô hình sinh kế \"3 chung\", hỗ trợ {as_sinhKeHo} hộ với tổng giá trị {as_sinhKeGT} triệu đồng; vận động xây dựng {as_congTrinh} công trình dân sinh trị giá {as_congTrinhGT} triệu đồng.",
       them: ["as_nhaNguon"] },
-    { t: "Đối ngoại nhân dân, quốc phòng - an ninh",
+    { t: "Công tác đối ngoại nhân dân, quốc phòng - an ninh",
       hoi: "Nêu rõ số cuộc tuyên truyền đối ngoại nhân dân, chủ quyền biên giới, biển đảo và lượt người tham dự; số tiền kiều bào hỗ trợ; quà tặng vùng biên giới, biển đảo; kết quả giao quân so với chỉ tiêu; quà hậu phương quân đội; số người được giúp tái hòa nhập cộng đồng; số camera an ninh, mô hình tự quản về an ninh trật tự; việc nổi bật khác.",
       tl: "Tuyên truyền đối ngoại nhân dân, chủ quyền biên giới, biển đảo {dn_ttCuoc} cuộc với {dn_ttLuot} lượt người; kiều bào hỗ trợ an sinh {dn_kieuBao} triệu đồng; tặng {dn_bienDao} phần quà vùng biên giới, biển đảo trị giá {dn_bienDaoGT} triệu đồng. Giao quân {qp_giaoQuan} thanh niên/chỉ tiêu {qp_giaoQuanCT} thanh niên; tặng {qp_hauPhuong} phần quà hậu phương quân đội trị giá {qp_hauPhuongGT} triệu đồng; giúp đỡ {qp_taiHoaNhap} người tái hòa nhập cộng đồng; {qp_camera} camera an ninh hoạt động; {qp_moHinhANTT} mô hình tự quản về an ninh trật tự.",
       them: ["as_noiBat"] }
@@ -2474,7 +2482,7 @@ var DOCX = (function () {
       oninput: function () { LS.set("rbc_ma_" + g.id, this.value.trim()); } }) : null;
     root.appendChild(el("div", { class: "khung" }, [
       el("div", { class: "dau-bieu" }, [el("span", { class: "ten-tc", style: "color:" + g.mau, text: g.ten }), el("span", { class: "nhan", text: "Kỳ: " + kyTen() }), dem, el("span", { style: "margin-left:auto" }), nguoi, maNL]),
-      el("div", { class: "mo-ta", html: "Mỗi câu có <b>đoạn nêu yêu cầu báo cáo</b> và <b>câu trả lời viết sẵn</b>: chỉ cần điền số vào các ô gạch chân (ô nào không có thì để trống), ghi thêm nội dung vào khung bên dưới nếu có. Số liệu là số <b>trong cả kỳ báo cáo</b>; riêng số hội viên, dư nợ, tỷ lệ... là số hiện có tại thời điểm báo cáo. Máy tự lưu." +
+      el("div", { class: "mo-ta", html: "Mỗi mục có <b>đoạn nêu yêu cầu báo cáo</b>, bên dưới là <b>các dòng số liệu</b>: đơn vị tự điền số vào ô cuối mỗi dòng (không có thì để trống), ghi nội dung vào khung chữ nếu có. Số liệu là số <b>trong cả kỳ báo cáo</b>; riêng số hội viên, dư nợ, tỷ lệ... là số hiện có tại thời điểm báo cáo. Máy tự lưu." +
         (lon ? "" : " <i>Một số ý chỉ dùng cho báo cáo 6 tháng, 9 tháng, năm đang được ẩn.</i>") })
     ]));
     var soCau = 0;
@@ -2486,6 +2494,7 @@ var DOCX = (function () {
       d.addEventListener("toggle", function () { moMuc[s.id] = d.open; });
       d.appendChild(el("summary", {}, [el("span", { class: "mui", text: "▶" }), el("span", { text: s.ten }), s.mttq ? el("span", { class: "nhan mttq", text: "Nhiệm vụ MTTQ giao" }) : null, el("span", { class: "dem nhan", "data-dem": s.id })]));
       var than = el("div", { class: "than-cau" });
+      if (/^[A-ZĐ]\.\s/.test(s.ten)) soCau = 0;
       qs.forEach(function (q) { soCau++; than.appendChild(veCau(q, soCau, r, g.id, s)); });
       d.appendChild(than); root.appendChild(d);
     });
@@ -2503,24 +2512,21 @@ var DOCX = (function () {
     ]));
     capNhatDem(g.id); kiemTraNhap(g.id); capNhatTinh(g.id);
   }
-  /* một câu hỏi: tiêu đề, đoạn yêu cầu, câu trả lời có ô trống, khung ghi thêm */
+  /* một mục: tiêu đề đánh số, đoạn nêu yêu cầu, các dòng số liệu (mỗi số một dòng), khung ghi nội dung */
   function veCau(q, so, r, org, s) {
     var lon = kyLon();
     var keys = khoaCauHoi(q).filter(function (k) { var f = FIELD_INDEX[k]; return f && !(f.L && !lon); });
     var the = el("section", { class: "cau", "data-keys": keys.join(",") });
-    the.appendChild(el("div", { class: "cau-dau" }, [el("span", { class: "cau-so", text: "Câu " + so }), el("span", { class: "cau-ten", text: q.t }), el("span", { class: "nhan cau-dem" })]));
+    the.appendChild(el("div", { class: "cau-dau" }, [el("span", { class: "cau-so", text: so + "." }), el("span", { class: "cau-ten", text: q.t }), el("span", { class: "nhan cau-dem" })]));
     the.appendChild(el("p", { class: "cau-hoi", text: q.hoi }));
-    var tl = el("div", { class: "tra-loi" }, [el("div", { class: "nhan-tl", text: "Trả lời" })]);
+    var tl = el("div", { class: "tra-loi" });
     if (q.tl) {
       var tpl = lon ? q.tl.replace(/\[\[L\|([\s\S]*?)\]\]/g, "$1") : q.tl.replace(/\[\[L\|[\s\S]*?\]\]/g, "");
-      var p = el("p", { class: "cau-tl" });
-      tpl.split(/(\{[a-zA-Z_0-9]+\})/).forEach(function (part) {
-        var m = part.match(/^\{([a-zA-Z_0-9]+)\}$/);
-        if (!m) { if (part) p.appendChild(document.createTextNode(part)); return; }
-        var f = FIELD_INDEX[m[1]]; if (!f) return;
-        p.appendChild(oTrongCau(f, r, org));
+      var ds = el("div", { class: "ds-dong" });
+      (tpl.match(/\{[a-zA-Z_0-9]+\}/g) || []).forEach(function (m) {
+        var f = FIELD_INDEX[m.slice(1, -1)]; if (f) ds.appendChild(dongSo(f, r, org));
       });
-      tl.appendChild(p);
+      tl.appendChild(ds);
       if (q.tinh === "quy") tl.appendChild(el("div", { class: "goi-y tinh", "data-tinh": "quy" }));
     }
     (q.them || []).forEach(function (k) { var f = FIELD_INDEX[k]; if (!f || (f.L && !lon)) return; tl.appendChild(veO(f, r, org)); });
@@ -2528,20 +2534,24 @@ var DOCX = (function () {
     the.appendChild(el("div", { class: "cau-canh" }));
     return the;
   }
-  function oTrongCau(f, r, org) {
-    var v = r.values[f.k];
-    var rong = (f.type === "t") ? 7 : (/đồng|ha|km|tấn|kg|m²/.test(f.u) ? 7.5 : (f.type === "p" ? 4.5 : 5.5));
-    var inp = el("input", { type: "text", class: "o-so" + (v !== undefined && v !== "" ? " co" : ""), "data-k": f.k, title: f.t + (f.u ? " (" + f.u + ")" : "") + (f.hint ? " - " + f.hint : ""),
-      inputmode: f.type === "t" ? "text" : "decimal", style: "width:" + rong + "em", value: v === undefined ? "" : String(v).replace(".", ",") });
+  /* một dòng số liệu: tên chỉ tiêu ở bên trái, ô nhập và đơn vị tính ở bên phải */
+  function dongSo(f, r, org) {
+    var v = r.values[f.k], phu = /^Trong đó/i.test(f.t), chu = f.type === "t";
+    var inp = el("input", { type: "text", class: "o-dong" + (chu ? " chu" : "") + (v !== undefined && v !== "" ? " co" : ""), "data-k": f.k,
+      inputmode: chu ? "text" : "decimal", placeholder: chu ? (f.hint || "") : "", "aria-label": f.t,
+      value: v === undefined ? "" : String(v).replace(".", ",") });
     inp.addEventListener("input", function () {
       var t = this.value.trim();
       if (!t) delete r.values[f.k];
-      else if (f.type === "t") r.values[f.k] = t;
+      else if (chu) r.values[f.k] = t;
       else { var n = ENGINE.toNum(t); r.values[f.k] = n === null ? t : n; }
       inp.classList.toggle("co", !!t);
       henLuuFn(org);
     });
-    return inp;
+    return el("label", { class: "dong-so" + (phu ? " phu" : ""), title: f.hint || "" }, [
+      el("span", { class: "dong-ten", text: (phu ? "– " : "") + f.t }),
+      el("span", { class: "dong-o" }, [inp, el("span", { class: "dong-dv", text: f.u || "" })])
+    ]);
   }
   function veO(f, r, org) {
     var v = r.values[f.k];
@@ -2601,14 +2611,14 @@ var DOCX = (function () {
   }
   function capNhatDem(org) {
     var r = rec(org), lon = kyLon(), tong = demDaNhap(org, r.values);
-    var d = $("#demNhap"); if (d) d.textContent = "Đã trả lời " + tong.n + "/" + tong.t + " ý";
+    var d = $("#demNhap"); if (d) d.textContent = "Đã nhập " + tong.n + "/" + tong.t + " ô";
     SCHEMA.forEach(function (g) { if (g.id !== org) return; g.sections.forEach(function (s) {
       var n = 0, t = 0; s.fields.forEach(function (f) { if (f.L && !lon) return; t++; if (coGiaTri(r.values[f.k])) n++; });
       var e = $('[data-dem="' + s.id + '"]'); if (e) { e.textContent = n + "/" + t; e.className = "dem nhan" + (n ? " ok" : ""); }
     }); });
     $$(".cau[data-keys]").forEach(function (c) {
       var ks = c.getAttribute("data-keys").split(",").filter(Boolean), n = ks.filter(function (k) { return coGiaTri(r.values[k]); }).length;
-      var e = c.querySelector(".cau-dem"); if (e) { e.textContent = n ? "đã trả lời " + n + "/" + ks.length : "chưa trả lời"; e.className = "nhan cau-dem" + (n ? " ok" : ""); }
+      var e = c.querySelector(".cau-dem"); if (e) { e.textContent = n ? "đã nhập " + n + "/" + ks.length : "chưa nhập"; e.className = "nhan cau-dem" + (n ? " ok" : ""); }
     });
   }
   function capNhatTinh(org) {
@@ -3077,7 +3087,7 @@ var DOCX = (function () {
       "<li>Mở tệp biểu mẫu bằng trình duyệt Chrome hoặc Edge (máy tính), hoặc trình duyệt trên điện thoại.</li>" +
       "<li>Chọn <b>kỳ báo cáo</b> ở góc trên (tháng, quý, 6 tháng, 9 tháng, năm).</li>" +
       "<li>Bấm chọn <b>đúng tổ chức của mình</b>, ghi họ tên người nhập.</li>" +
-      "<li>Đọc từng câu hỏi: đoạn màu xám nêu yêu cầu báo cáo; phần <b>Trả lời</b> đã viết sẵn câu, chỉ cần <b>điền số vào các ô gạch chân</b> (ô nào không có thì để trống) và ghi thêm nội dung vào khung bên dưới nếu có. Phần <b>Nhiệm vụ MTTQ giao</b> có khung màu vàng. Máy tự lưu.</li>" +
+      "<li>Đọc từng mục (1., 2., 3....): đoạn màu xám nêu yêu cầu báo cáo; bên dưới là <b>các dòng số liệu</b>, mỗi dòng một chỉ tiêu, đơn vị tự <b>điền số vào ô cuối dòng</b> (không có thì để trống) và ghi nội dung vào khung chữ nếu có. Phần <b>Nhiệm vụ MTTQ giao</b> có khung màu vàng. Máy tự lưu.</li>" +
       "<li>Xem khung <b>Robot kiểm tra số liệu</b> ở cuối trang, sửa các ô báo đỏ, báo cam.</li>" +
       (MAY_CHU ? "<li>Ghi <b>mã nhập liệu</b> của tổ chức (6 số, do đồng chí tổng hợp cấp; máy nhớ cho lần sau), rồi bấm <b>Gửi số liệu về MTTQ xã</b>. Sửa xong có thể gửi lại, bản gửi sau thay bản trước. Hạn gửi: trước ngày 09 hằng tháng; sáng ngày 07 robot báo cho đồng chí tổng hợp tổ chức nào chưa gửi.</li><li>Đổi máy (điện thoại sang máy tính) thì bấm <b>Lấy lại số liệu đã gửi</b> để nhập tiếp. Khi mất mạng có thể dùng <b>Xuất tệp gửi tổng hợp</b> gửi qua Zalo.</li></ol>"
         : "<li>Bấm <b>Xuất tệp gửi tổng hợp</b> rồi gửi tệp vừa tải về qua Zalo cho đồng chí tổng hợp. Nếu không tải được tệp, bấm <b>Sao chép mã gửi Zalo</b> rồi dán vào tin nhắn.</li></ol>") +
