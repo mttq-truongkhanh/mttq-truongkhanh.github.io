@@ -921,6 +921,10 @@ button.ds-tile:hover{border-color:var(--c);background:#fbfcfe}
 .ds-tn{font-weight:700;font-size:15px;margin-top:4px}
 .ds-ht .ds-tv{color:var(--ink);font-size:22px}
 .ds-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.ds-nam{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:var(--card,#fff)}
+.ds-nam label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap;margin:0}
+.ds-nam select{font:inherit;font-weight:700;padding:4px 8px;border-radius:8px;border:1px solid var(--line,#d1d5db);background:#fff;width:auto;min-width:0;flex:0 0 auto}
+.ds-nam small{color:var(--muted);font-size:12.5px;flex:1 1 220px}
 .ds-hint{font-size:13px;background:#f6f3ff;border:1px dashed #a78bfa;border-radius:10px;padding:8px 10px;margin:10px 0 0}
 .ds-more{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fafbfc}
 .ds-more>summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:14px;padding:2px 0}
@@ -1448,7 +1452,7 @@ const CRY = (() => {
 const APPID = 'ban-do-ho-ngheo';
 const KEY = 'bandoHoNgheo.v1', KEY2 = 'bandoHoNgheo.v2', SKEY = 'bandoHoNgheo.phien', RKEY = 'bandoHoNgheo.nho';
 const TKEY = 'bandoHoNgheo.v3.phien', CKEY = 'bandoHoNgheo.v3.dulieu', OKEY = 'bandoHoNgheo.v3.chogui', PKEY = 'bandoHoNgheo.v3.tuychon', AKEY = 'bandoHoNgheo.v3.maychu', UKEY = 'bandoHoNgheo.v3.ten';
-const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.08c';
+const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.08d';
 /* Địa chỉ máy chủ Google Apps Script (URL ứng dụng web, kết thúc bằng /exec) */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzd9TrJk7gnd7A55q9cL_icH7Nj0Ff30bMP8G8ahlq6tvS4hU0vfbB74VTcu9d1mnLR/exec';
 const YEAR = new Date().getFullYear();
@@ -2362,7 +2366,7 @@ function emptyHelp() {
 }
 function filtered() {
   const q = norm(ui.f.q), fs = !!ui.fromStats;
-  return S.households.filter(h => {
+  return (fs && !ui.dv ? namList() : S.households).filter(h => {
     if (fs) {
       if (ui.f.ap === '__none') { if (h.ap) return false; } else if (ui.f.ap && h.ap !== ui.f.ap) return false;
       if (ui.f.loai.size && ![...ui.f.loai].some(k => inLoai(h, k))) return false;
@@ -2469,7 +2473,7 @@ function renderList() {
   const nk = list.reduce((s, h) => s + h.thanhVien.length, 0), noLoc = list.filter(h => !hasLoc(h)).length;
   { const lb = $('#lfBar'); lb.hidden = !ui.fromStats;
     if (ui.fromStats) { const ten = ui.dv ? 'Hộ chưa định vị' : ui.f.loai.size ? [...ui.f.loai].map(loaiTen).join(', ') : 'Tất cả hộ', noi = ui.f.ap ? (ui.f.ap === '__none' ? 'Chưa rõ ' + apl() : ui.f.ap) : (!isAdmin() && myAps().length ? 'Phạm vi được giao' : 'Toàn xã');
-      lb.innerHTML = `<button type="button" class="btn btn-sm btn-ghost" data-act="lf-back">${I('back', 15)}Thống kê</button><div class="lf-t"><b>Danh sách ${esc(ten.charAt(0).toLowerCase() + ten.slice(1))}</b><small>${esc(noi)} · ${fmt(list.length)} hộ · ${fmt(nk)} nhân khẩu</small></div><button type="button" class="btn btn-sm lf-map" data-act="lf-map">${I('map', 15)}${document.body.classList.contains('show-map') ? 'Ẩn bản đồ' : 'Xem bản đồ'}</button>`; } }
+      lb.innerHTML = `<button type="button" class="btn btn-sm btn-ghost" data-act="lf-back">${I('back', 15)}Thống kê</button><div class="lf-t"><b>Danh sách ${esc(ten.charAt(0).toLowerCase() + ten.slice(1))}</b><small>${esc(noi)}${!ui.dv && namChon() !== '*' ? ` · năm ${namChon()}` : ''} · ${fmt(list.length)} hộ · ${fmt(nk)} nhân khẩu</small></div><button type="button" class="btn btn-sm lf-map" data-act="lf-map">${I('map', 15)}${document.body.classList.contains('show-map') ? 'Ẩn bản đồ' : 'Xem bản đồ'}</button>`; } }
   $('#listFoot').innerHTML = `<span>Hiển thị ${list.length}/${S.households.length} hộ · ${fmt(nk)} nhân khẩu · ${noLoc} hộ chưa định vị</span><button class="linkbtn sync-btn" data-act="sync-now" title="Tải số liệu mới nhất">⟳ <span id="syncInfo"></span></button>`; syncUI();
   refreshMarkers(list); renderLegend(list); renderBanners();
 }
@@ -2513,7 +2517,7 @@ function renderDetail() {
   }).join('');
   $('#detail').innerHTML = `
     <div class="d-head" style="--c:${L0.mau}">${loaiBadges(h)}${h.sample ? '<span class="tag">Dữ liệu mẫu</span>' : ''}${pendIds().has(h.id) ? '<span class="tag info">Chưa gửi lên máy chủ</span>' : ''}
-      <h2>${esc(h.chuHo)}</h2><div class="muted">${esc(BL('maHo'))} <b>${esc(h.maHo || 'chờ cấp')}</b> · ${esc(h.ap || 'Chưa rõ ' + apl())}${h.namCongNhan && !BH('namCongNhan') ? ` · ${esc(BL('namCongNhan'))} ${h.namCongNhan}` : ''}</div></div>
+      <h2>${esc(h.chuHo)}</h2><div class="muted">${esc(BL('maHo'))} <b>${esc(h.maHo || 'chờ cấp')}</b> · ${esc(h.ap || 'Chưa rõ ' + apl())}${h.namCongNhan && !BH('namCongNhan') ? ` · ${esc(BL('namCongNhan'))} ${h.namCongNhan}` : ''}${(() => { const hs = namHist(h), ys = Object.keys(hs).sort(); return ys.length > 1 ? `<div class="small">Các năm: ${ys.map(y => `${y} ${esc(loaiTen(hs[y]).toLowerCase())}`).join(' · ')}</div>` : ''; })()}</div></div>
     ${ce && !hasLoc(h) ? `<div class="dv-box"><div class="dv-t"><b>Hộ này chưa định vị</b><small>Đứng tại nhà của hộ rồi bấm nút bên dưới. Không cần nhập lại thông tin.</small></div>
       <button type="button" class="btn btn-navy dv-go" data-act="dv-gps" data-id="${h.id}">${I('gps', 18)}Định vị tại đây</button>
       <button type="button" class="btn btn-sm" data-act="dv-map" data-id="${h.id}">${I('map', 15)}Chọn trên bản đồ</button></div>` : ''}
@@ -2931,6 +2935,7 @@ async function saveEdit() {
   d.hoTro = d.hoTro.filter(x => x.noiDung || x.giaTri);
   d.updatedAt = Date.now(); d.updatedBy = curName(); d.updatedById = curId(); if (!isAdmin()) d.ext[CB_X] = cbText();
   if (isNew) { d.createdAt = d.updatedAt; d.createdBy = curName(); d.createdById = curId(); }
+  ghiNam(d, isNew ? null : byId(d.id));
   const clean = sanitizeHH(d); if (clean.ap) ui.lastAp = clean.ap;
   replaceLocal(clean); queueSave(clean, isNew ? 0 : d._base); saveCache();
   leaveEdit(); renderList(); openDetail(clean.id, { fly: true });
@@ -2962,6 +2967,38 @@ const statList = () => ui.stAp != null && ui.stAp !== '*' ? S.households.filter(
    Đầu trang + tra cứu · I. Tổng quan toàn xã · II. Nguồn lực vận động và hỗ trợ trong năm ·
    III. Quản lý theo từng ấp (bấm vào ấp xem chi tiết) · IV. Quản trị và báo cáo
    ========================================================= */
+/* ----- Hộ nghèo, cận nghèo theo từng năm (Năm công nhận) -----
+   Mỗi hộ lưu lịch sử ext._nam = { '2026': 'ngheo', '2027': 'canngheo' }. Hộ chưa có lịch sử thì theo Năm công nhận hiện tại;
+   chưa ghi Năm công nhận thì tạm tính theo năm nhập hộ. Các diện khác (khó khăn, chính sách, bức xúc nhà ở…) không theo năm. */
+const NAM_X = '_nam';
+const namK = () => { const D = dienKeys(); return new Set([...D.ngheo, ...D.canngheo].filter(k => !isKem(k))); };
+const namCN = h => h.namCongNhan || (h.createdAt ? new Date(h.createdAt).getFullYear() : null);
+const namHist = h => (h && h.ext && isObj(h.ext[NAM_X])) ? h.ext[NAM_X] : {};
+function hoNam(h, y, NK) {
+  const k = namHist(h)[y];
+  if (k && NK.has(k)) return k === h.loai ? h : Object.assign({}, h, { loai: k });   /* năm y hộ là hộ nghèo/cận nghèo */
+  if (NK.has(h.loai)) return namCN(h) == y ? h : null;                               /* hộ nghèo/cận nghèo của năm khác */
+  return h;                                                                          /* diện khác: không theo năm */
+}
+function namOpts() {
+  const NK = namK(), ys = new Set();
+  S.households.forEach(h => { if (NK.has(h.loai) && namCN(h)) ys.add(+namCN(h)); Object.keys(namHist(h)).forEach(y => ys.add(+y)); });
+  return [...ys].filter(y => y > 1990 && y < 2200).sort((a, b) => b - a);
+}
+function namChon() {
+  const ys = namOpts();
+  if (ui.nam === '*' || (ui.nam && ys.includes(+ui.nam))) return ui.nam;
+  return ys.includes(YEAR) ? YEAR : (ys[0] || YEAR);
+}
+function namList(y = namChon()) { if (y === '*') return S.households; const NK = namK(); return S.households.map(h => hoNam(h, y, NK)).filter(Boolean); }
+/* Ghi lịch sử năm khi lưu / nhập: giữ phân loại năm cũ, thêm phân loại năm mới */
+function ghiNam(h, old) {
+  const NK = namK(), hs = Object.assign({}, namHist(old), namHist(h));
+  if (old && NK.has(old.loai)) { const y = namCN(old); if (y && hs[y] == null) hs[y] = old.loai; }
+  if (h.namCongNhan) { if (NK.has(h.loai)) hs[h.namCongNhan] = h.loai; else if (old && NK.has(old.loai) && old.namCongNhan == h.namCongNhan) delete hs[h.namCongNhan]; }
+  h.ext = Object.assign({}, h.ext); if (Object.keys(hs).length) h.ext[NAM_X] = hs; else delete h.ext[NAM_X];
+  return h;
+}
 function dienKeys() {
   const ks = Object.keys(LOAI), t = k => norm(loaiTen(k));
   return {
@@ -3080,7 +3117,7 @@ async function nvDel(id) {
 const htNamLabel = () => { const c = chotDen(); return c ? 'năm ' + (+c.slice(0, 4) + 1) : ''; };
 function renderStats() {
   $('#statsExport').style.display = can('export') ? '' : 'none';
-  const s = SCHEMA(), all = S.households, nk = nkOf, apName = a => a || `Chưa rõ ${apl()}`;
+  const s = SCHEMA(), namY = namChon(), all = namList(namY), nk = nkOf, apName = a => a || `Chưa rõ ${apl()}`;
   const apOrd = apOrder(); if (all.some(h => !h.ap)) apOrd.push('');
   const scoped = !isAdmin() && myAps().length, cats = loaiShown(), kc = cats.filter(isKem);
   const apList0 = S.config.apList || [], donVi = S.config.donVi || ('Ủy ban MTTQ Việt Nam xã ' + (S.config.tenXa || ''));
@@ -3113,7 +3150,10 @@ function renderStats() {
   const gHint = !isAdmin() || groupK.length ? '' : gMain
     ? `<div class="ds-hint"><b>${esc(loaiTen(gMain))}</b> đang là phân loại riêng nên chưa biết hộ chính sách nào là hộ nghèo, cận nghèo. <button type="button" class="linkbtn" data-act="kem-convert" data-k="${esc(gMain)}">Chuyển thành diện kèm theo</button></div>`
     : `<div class="ds-hint">Chưa có diện <b>Gia đình chính sách</b> nên ô “Hộ chính sách” chưa có số. <button type="button" class="linkbtn" data-act="kem-create" data-ten="Gia đình chính sách" data-mau="#7c3aed">Tạo diện Gia đình chính sách</button></div>`;
-  const secI = `<h3 class="ds-h" id="dsI">I. TỔNG QUAN AN SINH ${scoped ? '— ' + esc(scopeText(myAps()).toUpperCase()) : 'TOÀN XÃ'}</h3>
+  const namYs = namOpts(), NKs = namK(), tamTinh = namY === '*' ? 0 : S.households.filter(h => NKs.has(h.loai) && !h.namCongNhan && !namHist(h)[namY] && namCN(h) == namY).length;
+  const namBar = `<div class="ds-nam"><label>${I('calendar', 16)} Hộ nghèo, cận nghèo năm <select id="stNam">${[...new Set([...(namYs.includes(YEAR) ? [] : [YEAR]), ...namYs])].sort((a, b) => b - a).map(y => `<option value="${y}"${namY == y ? ' selected' : ''}>${y}${y === YEAR ? ' (năm nay)' : ''}</option>`).join('')}<option value="*"${namY === '*' ? ' selected' : ''}>Tất cả các năm</option></select></label>
+    <small>${namY === '*' ? 'Đang tính tất cả hộ nghèo, cận nghèo của mọi năm.' : `Chỉ tính hộ nghèo, cận nghèo có ${esc(BL('namCongNhan').toLowerCase())} ${namY}${namY != YEAR && !namYs.includes(YEAR) ? ` — chưa có danh sách năm ${YEAR}` : ''}; các diện khác tính theo hiện trạng.${tamTinh ? ` ${fmt(tamTinh)} hộ chưa ghi năm công nhận, tạm tính theo năm nhập.` : ''}`}</small></div>`;
+  const secI = `<h3 class="ds-h" id="dsI">I. TỔNG QUAN AN SINH ${scoped ? '— ' + esc(scopeText(myAps()).toUpperCase()) : 'TOÀN XÃ'}${namY === '*' ? '' : ' — NĂM ' + namY}</h3>${namBar}
     ${dupN ? `<div class="banner warn" style="margin:0 0 10px"><div>Có <b>${dupN}</b> hộ có thể bị <b>nhập trùng</b> — số liệu đang bị đếm 2 lần.</div><button class="btn btn-sm" data-act="merge-dups">Xem và gộp</button></div>` : ''}
     ${dsTiles(all)}
     <p class="ds-note">Bấm vào ô số liệu để xem danh sách hộ. Số liệu tổng hợp ${scoped ? 'trong phạm vi được giao' : 'toàn xã'}, tự động cộng từ dữ liệu các ${esc(apl())}; loại trừ hộ trùng lặp (một hộ thuộc nhiều diện chỉ tính 1 lần vào tổng số hộ). Đã định vị trên bản đồ: ${fmt(all.filter(hasLoc).length)}/${fmt(all.length)} hộ.</p>${gHint}
@@ -3122,10 +3162,10 @@ function renderStats() {
       ${kemOnly.map(x => `<div class="tk-card" style="--c:${loaiOf(x.k).mau}">${row(x.k, x.arr.length, 'tk-main', `Chỉ ${lc(x.k)}`)}<div class="tk-nk" style="text-align:left">Hộ ${esc(lc(x.k))} không thuộc ${esc(ngoai || 'các diện trên')} · ${fmt(nk(x.arr))} nhân khẩu</div></div>`).join('')}</div></details>`;
 
   /* ----- II. Nguồn lực vận động và hỗ trợ trong năm ----- */
-  const htAll = [...all.flatMap(h => h.hoTro), ...nvFlat().map(nvAsHT)].filter(htOpen), htUn = htAll.filter(x => !htOf(x)), namL = htNamLabel(), chs = chotList();
+  const htAll = [...S.households.flatMap(h => h.hoTro), ...nvFlat().map(nvAsHT)].filter(htOpen), htUn = htAll.filter(x => !htOf(x)), namL = htNamLabel(), chs = chotList();
   const fmtTr = v => v >= 1e6 ? (Math.round(v / 1e5) / 10).toLocaleString('vi-VN') + ' tr' : fmt(v) + ' đ';
   const yRow = r => { const ht = r.ht || {}, tg = (r.tong || 0) + (r.nv || 0), yy = x => String(x.ngay || '').slice(0, 4) === String(r.nam);
-    const live = all.reduce((t, h) => t + h.hoTro.filter(yy).reduce((u, x) => u + (x.giaTri || 0), 0), 0) + nvSum(nvFlat().filter(yy));
+    const live = S.households.reduce((t, h) => t + h.hoTro.filter(yy).reduce((u, x) => u + (x.giaTri || 0), 0), 0) + nvSum(nvFlat().filter(yy));
     const ds = [...HT_LOAI.filter(([k]) => ht[k]).map(([k, t]) => `${t} ${fmtTr(ht[k])}`), ...(ht[''] ? [`Hỗ trợ khác ${fmtTr(ht[''])}`] : []), ...(r.nv ? [`Nguồn vận động xã, ấp ${fmtTr(r.nv)}`] : [])];
     return `<div class="ds-yr"><div class="ds-yh"><b>Năm ${r.nam}</b><span>${fmt(r.luot || 0)} lượt</span><b class="ds-ym">${fmt(tg)} đ</b></div>${ds.length ? `<div class="ds-yd">${esc(ds.join(' · '))}</div>` : ''}${live !== tg ? `<div class="ds-yd">Hiện có ${fmt(live)} đ (có khoản nhập/sửa sau khi chốt)</div>` : ''}</div>`; };
   const secII = SECH('hotro') ? '' : `<h3 class="ds-h" id="dsII">II. NGUỒN LỰC VẬN ĐỘNG VÀ HỖ TRỢ TRONG NĂM</h3>
@@ -3141,7 +3181,7 @@ function renderStats() {
   /* ----- III. Quản lý an sinh theo từng ấp ----- */
   const apsShown = apOrd.filter(a => all.some(h => (h.ap || '') === a) || (a && (isAdmin() || inScope(a))));
   if (ui.stApSel == null || !apsShown.includes(ui.stApSel)) ui.stApSel = apsShown.find(a => all.some(h => (h.ap || '') === a)) ?? apsShown[0] ?? null;
-  const sel = ui.stApSel, selArr = sel == null ? [] : all.filter(h => (h.ap || '') === sel), selHT = [...selArr.flatMap(h => h.hoTro), ...(sel ? nvFlat().filter(e => e.ap === sel).map(nvAsHT) : [])].filter(htOpen);
+  const sel = ui.stApSel, selArr = sel == null ? [] : all.filter(h => (h.ap || '') === sel), selHT = [...S.households.filter(h => (h.ap || '') === sel).flatMap(h => h.hoTro), ...(sel ? nvFlat().filter(e => e.ap === sel).map(nvAsHT) : [])].filter(htOpen);
   const odd = sel != null && (!sel || !apList0.includes(sel));
   const apd = sel == null ? '' : `<div class="ds-apd" id="dsApd">
       <div class="ds-apdh"><h3>CHI TIẾT ${esc(apName(sel).toUpperCase())}</h3><span class="ds-badge">Giao diện quản lý cấp ${esc(apl())}</span></div>
@@ -3989,11 +4029,11 @@ async function applyImport(incoming, source) {
   if (mode === 'replace') { const ok = await confirmDlg('Xác nhận thay thế', `Toàn bộ <b>${S.households.length}</b> hộ hiện có sẽ bị thay bằng dữ liệu trong file (các hộ cũ vẫn còn trong Google Trang tính với trạng thái “Đã xóa”).`, 'Thay thế', true); if (!ok) return false; }
   const now = Date.now(), up = [];
   const stampHH = h => { delete h._noTV; delete h._noHT; delete h._r; delete h._why; delete h._loaiFile; h.updatedAt = now; h.updatedBy = curName(); h.updatedById = curId(); if (!h.createdBy) { h.createdBy = curName(); h.createdById = curId(); h.createdAt = now; } return h; };
-  if (mode === 'replace') incoming.forEach(h => up.push(stampHH(Object.assign(h, { id: uid() }))));
+  if (mode === 'replace') incoming.forEach(h => up.push(stampHH(ghiNam(Object.assign(h, { id: uid() }), null))));
   else { for (const [i, h] of incoming.entries()) {
     const ex = match[i];
-    if (ex) { const m = Object.assign(clone(ex), h, { id: ex.id, maHo: h.maHo || ex.maHo, createdAt: ex.createdAt, createdBy: ex.createdBy, createdById: ex.createdById, thanhVien: h._noTV ? ex.thanhVien : h.thanhVien, hoTro: h._noHT ? ex.hoTro : h.hoTro, lat: hasLoc(h) ? h.lat : ex.lat, lng: hasLoc(h) ? h.lng : ex.lng, ext: Object.assign({}, ex.ext, h.ext), sample: false }); up.push(stampHH(m)); }
-    else { if (S.households.some(x => x.id === h.id)) h.id = uid(); up.push(stampHH(h)); }
+    if (ex) { const m = Object.assign(clone(ex), h, { id: ex.id, maHo: h.maHo || ex.maHo, createdAt: ex.createdAt, createdBy: ex.createdBy, createdById: ex.createdById, thanhVien: h._noTV ? ex.thanhVien : h.thanhVien, hoTro: h._noHT ? ex.hoTro : h.hoTro, lat: hasLoc(h) ? h.lat : ex.lat, lng: hasLoc(h) ? h.lng : ex.lng, ext: Object.assign({}, ex.ext, h.ext), sample: false }); ghiNam(m, ex); up.push(stampHH(m)); }
+    else { if (S.households.some(x => x.id === h.id)) h.id = uid(); ghiNam(h, null); up.push(stampHH(h)); }
   } }
   { const cap = maCap([...(mode === 'replace' ? [] : S.households.map(h => h.maHo)), ...up.map(h => h.maHo)], up.map(h => h.ap)); up.forEach(h => { if (!h.maHo && h.ap) h.maHo = cap(h.ap); }); }
   const aps = [...new Set(incoming.map(h => h.ap).filter(a => a && !S.config.apList.includes(a)))];
@@ -4983,6 +5023,7 @@ document.addEventListener('input', e => {
 $('#nvq').addEventListener('focusin', e => { if (!eTyping(e.target) || !matchMedia('(max-width:860px)').matches) return; clearTimeout(ui._nb); document.body.classList.add('n-focus'); clearTimeout(ui._ek); ui._ek = setTimeout(eKeepVisible, 380); });
 $('#nvq').addEventListener('focusout', () => { clearTimeout(ui._nb); ui._nb = setTimeout(() => { const a = document.activeElement; if (eTyping(a) && a.closest('#nvq')) return; if (document.body.classList.contains('n-focus')) { document.body.classList.remove('n-focus'); setTimeout(() => map.invalidateSize(), 80); } }, 300); });
 if (window.ResizeObserver) new ResizeObserver(() => { const c = map.getContainer(); if (c.offsetHeight > 0 && c.offsetWidth > 0) { map.invalidateSize(); if (ui.fitLater) fitAll(); } }).observe(map.getContainer());
+document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'stNam') { ui.nam = t.value === '*' ? '*' : +t.value; renderStats(); } });
 document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('#editForm select[name=ap]')) { const i = $('#editForm [name=maHo]'); if (i) i.placeholder = maPh(t.value); } });
 /* Điện thoại: đang gõ trong biểu mẫu thì ẩn bản đồ, đưa ô đang nhập lên chỗ dễ thấy (không bị bàn phím che) */
 const eTyping = t => !!(t && t.matches && t.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=date]):not([type=hidden])'));
