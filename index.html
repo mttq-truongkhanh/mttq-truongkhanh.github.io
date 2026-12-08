@@ -1448,7 +1448,7 @@ const CRY = (() => {
 const APPID = 'ban-do-ho-ngheo';
 const KEY = 'bandoHoNgheo.v1', KEY2 = 'bandoHoNgheo.v2', SKEY = 'bandoHoNgheo.phien', RKEY = 'bandoHoNgheo.nho';
 const TKEY = 'bandoHoNgheo.v3.phien', CKEY = 'bandoHoNgheo.v3.dulieu', OKEY = 'bandoHoNgheo.v3.chogui', PKEY = 'bandoHoNgheo.v3.tuychon', AKEY = 'bandoHoNgheo.v3.maychu', UKEY = 'bandoHoNgheo.v3.ten';
-const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.08b';
+const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.08c';
 /* Địa chỉ máy chủ Google Apps Script (URL ứng dụng web, kết thúc bằng /exec) */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzd9TrJk7gnd7A55q9cL_icH7Nj0Ff30bMP8G8ahlq6tvS4hU0vfbB74VTcu9d1mnLR/exec';
 const YEAR = new Date().getFullYear();
@@ -3951,18 +3951,24 @@ async function applyImport(incoming, source) {
      thì so thêm năm sinh chủ hộ; nhiều bản giống hệt nhau thì lấy bản tốt nhất — không thêm bản mới nữa */
   const findEx = h => {
     if (h.maHo) return S.households.find(x => norm(x.maHo) === norm(h.maHo)) || null;
-    let c = S.households.filter(x => exKey(x) === exKey(h)); if (!c.length) return null;
+    let c = S.households.filter(x => exKey(x) === exKey(h));
+    if (!c.length && h.ap) { const ns = nsChuHo(h); c = S.households.filter(x => !x.ap && nameKey(x.chuHo) === nameKey(h.chuHo) && (!ns || nsChuHo(x) === ns)); return c.length ? banTot(c) : null; }
+    if (!c.length) return null;
     if (inCnt[exKey(h)] > 1 || c.length > 1) { const ns = nsChuHo(h);
       if (ns) c = c.filter(x => nsChuHo(x) === ns); else if (inCnt[exKey(h)] > 1) return null;
       if (!c.length) return null; }
     return banTot(c);
   };
-  const dupIn = incoming.filter(h => findEx(h)).length;
+  const usedEx = new Set(), match = incoming.map(h => { let ex = findEx(h); if (ex && usedEx.has(ex.id)) ex = null; if (ex) usedEx.add(ex.id); return ex; });
+  const dupIn = match.filter(Boolean).length;
+  /* “Khớp đúng file”: hộ của các ấp có trong file mà file không có (bản nhập trùng, hộ cũ…) và bản cũ chưa ghi ấp của hộ trong file */
+  const apSet = new Set(incoming.map(h => h.ap).filter(Boolean)), nsK = h => nameKey(h.chuHo) + '|' + nsChuHo(h), inNs = new Set(incoming.map(nsK));
+  const extras = S.households.filter(x => !usedEx.has(x.id) && ((x.ap && apSet.has(x.ap)) || (!x.ap && inNs.has(nsK(x)))));
   /* Đối chiếu từng ấp: số hộ trong file, số hộ đang có trên ứng dụng, số hộ sau khi gộp */
   const apsIn = [...new Set(incoming.map(h => h.ap || ''))];
-  const apTbl = `<div style="overflow-x:auto;margin:6px 0 10px"><table class="tbl"><thead><tr><th>${esc(apL())}</th><th class="num">Hộ trong file</th><th class="num">Số người</th><th class="num">Đã có (cập nhật)</th><th class="num">Hộ mới</th><th class="num">Đang có trên ứng dụng</th><th class="num">Sau khi gộp</th></tr></thead><tbody>${apsIn.map(a => {
-      const arr = incoming.filter(h => (h.ap || '') === a), ex = arr.filter(h => findEx(h)).length, cur = S.households.filter(h => (h.ap || '') === a).length;
-      return `<tr><td>${esc(a || 'Chưa ghi ' + apl())}</td><td class="num"><b>${arr.length}</b></td><td class="num">${arr.reduce((t, h) => t + h.thanhVien.length, 0)}</td><td class="num">${ex}</td><td class="num">${arr.length - ex}</td><td class="num">${cur}</td><td class="num"><b>${cur + arr.length - ex}</b></td></tr>`; }).join('')}</tbody></table></div>`;
+  const apTbl = `<div style="overflow-x:auto;margin:6px 0 10px"><table class="tbl"><thead><tr><th>${esc(apL())}</th><th class="num">Hộ trong file</th><th class="num">Số người</th><th class="num">Đã có (cập nhật)</th><th class="num">Hộ mới</th><th class="num">Đang có trên ứng dụng</th><th class="num">Sau khi gộp</th><th class="num">Khớp đúng file</th></tr></thead><tbody>${apsIn.map(a => {
+      const arr = incoming.filter(h => (h.ap || '') === a), ex = incoming.filter((h, i) => (h.ap || '') === a && match[i]).length, cur = S.households.filter(h => (h.ap || '') === a).length, xoa = extras.filter(x => (x.ap || '') === a).length;
+      return `<tr><td>${esc(a || 'Chưa ghi ' + apl())}</td><td class="num"><b>${arr.length}</b></td><td class="num">${arr.reduce((t, h) => t + h.thanhVien.length, 0)}</td><td class="num">${ex}</td><td class="num">${arr.length - ex}</td><td class="num">${cur}</td><td class="num">${cur + arr.length - ex}</td><td class="num">${xoa ? `<b style="color:#b91c1c">−${xoa}</b> → ` : ''}<b>${cur + arr.length - ex - xoa}</b></td></tr>`; }).join('')}${extras.some(x => !x.ap) && !apsIn.includes('') ? `<tr><td>Chưa ghi ${esc(apl())}</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">${S.households.filter(h => !h.ap).length}</td><td class="num">${S.households.filter(h => !h.ap).length}</td><td class="num"><b style="color:#b91c1c">−${extras.filter(x => !x.ap).length}</b> → <b>${S.households.filter(h => !h.ap).length - extras.filter(x => !x.ap).length}</b></td></tr>` : ''}</tbody></table></div>`;
   /* Những chỗ nên xem lại trước khi nhập */
   const warn = [], lab = h => `${h._r ? `Dòng ${h._r}: ` : ''}<b>${esc(h.chuHo)}</b>${h.ap ? ` (${esc(h.ap)})` : ''}`;
   if (incoming.anyCH) incoming.forEach(h => { if (h._why === 'stt') warn.push(`${lab(h)} — không ghi quan hệ “Chủ hộ” nhưng có STT hoặc phân loại, nên được tính là <b>một hộ riêng</b>.`); });
@@ -3975,23 +3981,26 @@ async function applyImport(incoming, source) {
   const mode = await dialog('Nhập dữ liệu', `<p style="margin-top:0">File ${esc(source)} có <b>${n}</b> hộ${dupIn ? `, trong đó <b>${dupIn}</b> hộ đã có trong ứng dụng` : ''}.</p>
     ${apTbl}${warnHtml}
     ${incoming.skipVD ? `<p class="muted small">Đã bỏ qua ${incoming.skipVD} hộ ví dụ trong file mẫu.</p>` : ''}
-    <p><b>Gộp</b>: thêm hộ mới, cập nhật hộ đã có (trùng mã hộ, hoặc trùng họ tên chủ hộ và ${esc(apl())}), giữ nguyên các hộ khác; vị trí đã định vị được giữ lại.<br><b>Thay thế</b>: xóa toàn bộ ${S.households.length} hộ hiện có rồi nạp dữ liệu từ file.</p>`,
-    [{ label: 'Hủy', value: null }, { label: 'Thay thế toàn bộ', value: 'replace' }, { label: 'Gộp dữ liệu', value: 'merge', cls: 'btn-navy' }], { wide: true });
+    ${extras.length ? `<details style="margin:0 0 8px"><summary class="small"><b>${extras.length} hộ</b> đang có trên ứng dụng nhưng <b>không có trong file</b> — bấm để xem</summary><ul class="small" style="margin:6px 0;padding-left:18px;max-height:180px;overflow:auto">${extras.map(x => `<li><b>${esc(x.chuHo)}</b> — ${esc(x.maHo || 'chưa có mã')} · sinh ${esc(nsChuHo(x) || '?')} · ${esc(x.ap || 'chưa ghi ' + apl())} · ${x.thanhVien.length} người${hasLoc(x) ? ' · <b>đã định vị</b>' : ''} · tạo bởi ${esc(x.createdBy || '?')}${usedEx.size && incoming.some(h => nsK(h) === nsK(x)) ? ' · <i>bản trùng của hộ trong file</i>' : ''}</li>`).join('')}</ul></details>` : ''}
+    <p>${extras.length ? `<b>Khớp đúng file</b>: cập nhật theo file và <b>xóa ${extras.length} hộ thừa</b> ở trên, để số hộ của ${esc(apl())} trên ứng dụng bằng đúng số hộ trong file; vị trí đã định vị được giữ lại.<br><b>Gộp, giữ hộ khác</b>: thêm hộ mới, cập nhật hộ đã có, không xóa hộ nào.` : `<b>Gộp dữ liệu</b>: thêm hộ mới, cập nhật hộ đã có; vị trí đã định vị được giữ lại. Không có hộ thừa — sau khi gộp, số hộ trên ứng dụng khớp đúng file.`}<br><b>Thay thế toàn bộ</b>: xóa toàn bộ ${S.households.length} hộ của cả xã rồi nạp dữ liệu từ file.</p>`,
+    [{ label: 'Hủy', value: null }, { label: 'Thay thế toàn bộ', value: 'replace' }, ...(extras.length ? [{ label: 'Gộp, giữ hộ khác', value: 'merge' }, { label: `Khớp đúng file (xóa ${extras.length} hộ thừa)`, value: 'sync', cls: 'btn-navy' }] : [{ label: 'Gộp dữ liệu', value: 'merge', cls: 'btn-navy' }])], { wide: true });
   if (!mode) return false;
+  if (mode === 'sync') { const ok = await confirmDlg(`Xóa ${extras.length} hộ thừa?`, `Sẽ cập nhật theo file và xóa <b>${extras.length}</b> hộ không có trong file${extras.some(hasLoc) ? ` (trong đó <b>${extras.filter(hasLoc).length}</b> hộ đã định vị)` : ''}. Hộ xóa vẫn còn trong Google Trang tính với trạng thái “Đã xóa”.`, `Khớp đúng file`, true); if (!ok) return false; }
   if (mode === 'replace') { const ok = await confirmDlg('Xác nhận thay thế', `Toàn bộ <b>${S.households.length}</b> hộ hiện có sẽ bị thay bằng dữ liệu trong file (các hộ cũ vẫn còn trong Google Trang tính với trạng thái “Đã xóa”).`, 'Thay thế', true); if (!ok) return false; }
   const now = Date.now(), up = [];
   const stampHH = h => { delete h._noTV; delete h._noHT; delete h._r; delete h._why; delete h._loaiFile; h.updatedAt = now; h.updatedBy = curName(); h.updatedById = curId(); if (!h.createdBy) { h.createdBy = curName(); h.createdById = curId(); h.createdAt = now; } return h; };
   if (mode === 'replace') incoming.forEach(h => up.push(stampHH(Object.assign(h, { id: uid() }))));
-  else { const usedEx = new Set(); for (const h of incoming) {
-    let ex = findEx(h); if (ex && usedEx.has(ex.id)) ex = null; if (ex) usedEx.add(ex.id);
+  else { for (const [i, h] of incoming.entries()) {
+    const ex = match[i];
     if (ex) { const m = Object.assign(clone(ex), h, { id: ex.id, maHo: h.maHo || ex.maHo, createdAt: ex.createdAt, createdBy: ex.createdBy, createdById: ex.createdById, thanhVien: h._noTV ? ex.thanhVien : h.thanhVien, hoTro: h._noHT ? ex.hoTro : h.hoTro, lat: hasLoc(h) ? h.lat : ex.lat, lng: hasLoc(h) ? h.lng : ex.lng, ext: Object.assign({}, ex.ext, h.ext), sample: false }); up.push(stampHH(m)); }
     else { if (S.households.some(x => x.id === h.id)) h.id = uid(); up.push(stampHH(h)); }
   } }
   { const cap = maCap([...(mode === 'replace' ? [] : S.households.map(h => h.maHo)), ...up.map(h => h.maHo)], up.map(h => h.ap)); up.forEach(h => { if (!h.maHo && h.ap) h.maHo = cap(h.ap); }); }
   const aps = [...new Set(incoming.map(h => h.ap).filter(a => a && !S.config.apList.includes(a)))];
-  const r = await sendBulk(up, mode === 'replace' ? S.households.map(h => h.id) : [], `${source}${mode === 'replace' ? ' (thay thế)' : ''}`, aps);
+  if (mode === 'sync') { const del = new Set(extras.map(x => x.id)); OUT = OUT.filter(o => !del.has(o.h.id)); saveOut(); }
+  const r = await sendBulk(up, mode === 'replace' ? S.households.map(h => h.id) : mode === 'sync' ? extras.map(x => x.id) : [], `${source}${mode === 'replace' ? ' (thay thế)' : mode === 'sync' ? ' (khớp đúng file)' : ''}`, aps);
   ui.selId = null; renderAll(); showView(ui.tab === 'data' ? 'data' : 'list');
-  toast(`Đã nhập: ${r.add} hộ mới${r.upd ? `, cập nhật ${r.upd} hộ` : ''}.`, 'ok');
+  toast(`Đã nhập: ${r.add} hộ mới${r.upd ? `, cập nhật ${r.upd} hộ` : ''}${r.del ? `, xóa ${r.del} hộ thừa` : ''}.`, 'ok');
   setTimeout(fitAll, 300);
   return true;
 }
