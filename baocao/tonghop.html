@@ -2111,6 +2111,7 @@ var DOCX = (function () {
     if (file.size > 10 * 1024 * 1024) { thongBao("File quá lớn (tối đa 10 MB)."); return; }
     if (duoi === "doc") { thongBao("File .doc (Word đời cũ) robot chưa đọc được. Mở file bằng Word, chọn Lưu thành (Save As) kiểu .docx rồi tải lên lại.", 9000); return; }
     if (["docx", "pdf", "txt"].indexOf(duoi) < 0) { thongBao("Robot chỉ đọc được file Word .docx, PDF hoặc .txt."); return; }
+    var hop = $("details.tep-bc"); if (hop) hop.open = true;
     if (o) o.innerHTML = "<div class='goi-y'>Robot đang đọc file " + escH(ten) + "…</div>";
     file.arrayBuffer().then(function (buf) {
       var maHoa = b64Buf(buf);
@@ -2120,12 +2121,14 @@ var DOCX = (function () {
         TEP_CHO[khoaTep(org)] = { ten: ten, mime: file.type || MIME_TEP[duoi], b64: maHoa, kichThuoc: file.size };
         xuLyTep(org, { ten: ten, doan: doan });
       });
-    }).catch(function (e) { var o2 = $("#kqTep"); if (o2) o2.innerHTML = "<div class='canh'>⚠ Robot chưa đọc được file: " + escH(e.message) + ".</div>"; });
+    }).catch(function (e) { var o2 = $("#kqTep"); if (o2) o2.innerHTML = "<div class='canh'>⚠ Robot chưa đọc được file: " + escH(e.message) + ".</div>"; thongBao("Robot chưa đọc được file: " + e.message, 7000); });
   }
   function xuLyTep(org, tep) {
     var kq = ENGINE.phanTichBaoCao(org, tep.doan, cfg, ky); if (!kq) return;
     kq.ten = tep.ten; KQ_TEP[khoaTep(org)] = kq;
+    var hop = $("details.tep-bc"); if (hop) hop.open = true;
     veKqTep(org);
+    var kt = $("#kqTep"); if (kt) setTimeout(function () { kt.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
     var n = kq.dg.ds.filter(canSuaMuc).length;
     thongBao(n ? "Robot cảnh báo: file còn thiếu nội dung, số liệu ở " + n + " mục. Xem chi tiết trong khung file báo cáo." : "Robot kiểm tra: file báo cáo có đủ nội dung các mục.", 6500);
   }
