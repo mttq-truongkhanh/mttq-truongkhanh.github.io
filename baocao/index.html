@@ -2060,7 +2060,7 @@ var DOCX = (function () {
     });
   }
   function docPdf(buf) {
-    return napPdfJs().then(function (lib) { return lib.getDocument({ data: new Uint8Array(buf) }).promise; }).then(function (pdf) {
+    return napPdfJs().then(function (lib) { return lib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise; }).then(function (pdf) {
       var trang = []; for (var i = 1; i <= Math.min(pdf.numPages, 80); i++) trang.push(i);
       return trang.reduce(function (p, so) {
         return p.then(function (acc) {
@@ -2113,10 +2113,11 @@ var DOCX = (function () {
     if (["docx", "pdf", "txt"].indexOf(duoi) < 0) { thongBao("Robot chỉ đọc được file Word .docx, PDF hoặc .txt."); return; }
     if (o) o.innerHTML = "<div class='goi-y'>Robot đang đọc file " + escH(ten) + "…</div>";
     file.arrayBuffer().then(function (buf) {
+      var maHoa = b64Buf(buf);
       var p = duoi === "docx" ? docDocx(buf) : duoi === "pdf" ? docPdf(buf) : Promise.resolve(ENGINE.tachVanBan(new TextDecoder("utf-8").decode(buf)));
       return p.then(function (doan) {
         if (doan.map(function (d) { return d.text; }).join("").replace(/\s/g, "").length < 50) throw new Error(duoi === "pdf" ? "file PDF không có chữ (có thể là ảnh chụp, bản scan). Đề nghị gửi file Word hoặc dán nội dung" : "file không có nội dung chữ");
-        TEP_CHO[khoaTep(org)] = { ten: ten, mime: file.type || MIME_TEP[duoi], b64: b64Buf(buf), kichThuoc: file.size };
+        TEP_CHO[khoaTep(org)] = { ten: ten, mime: file.type || MIME_TEP[duoi], b64: maHoa, kichThuoc: file.size };
         xuLyTep(org, { ten: ten, doan: doan });
       });
     }).catch(function (e) { var o2 = $("#kqTep"); if (o2) o2.innerHTML = "<div class='canh'>⚠ Robot chưa đọc được file: " + escH(e.message) + ".</div>"; });
