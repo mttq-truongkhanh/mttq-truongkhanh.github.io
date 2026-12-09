@@ -225,6 +225,24 @@ textarea.o-viet.co-loi{border-color:var(--loi)!important}
 .banner-bc ul{flex-basis:100%;margin:4px 0 0;padding-left:20px;font-size:13px}
 @media print{.no-print,.ghi-chu-robot,.banner-bc{display:none!important}.giay p.chua-du{background:none;box-shadow:none}}
 
+.tep-bc{border:1px solid #b9d2ef;background:#f7fbff}
+.tep-bc>summary{cursor:pointer;font-size:15px;color:#1d5fa8;list-style:none}
+.tep-bc[open]>summary{margin-bottom:6px}
+.tep-hang{align-items:center;gap:10px;margin:8px 0}
+.o-tep{display:none}
+.chon-tep{cursor:pointer}
+textarea.o-dan{min-height:70px;background:#fff}
+.kq-tep{margin-top:10px}
+.bang-tep{font-size:13.5px;margin:8px 0;width:100%}
+.bang-tep td{vertical-align:top}
+.bang-tep tr.can-sua td{background:#fffaf0}
+.tep-thieu{color:#8a4b00;min-width:180px}
+.tep-trich{color:#444;max-width:420px}
+.tep-kx{margin:8px 0;font-size:13.5px}
+.tep-kx summary{cursor:pointer;color:var(--chu-phu)}
+.tep-dong{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+@media(max-width:600px){.bang-tep,.bang-tep tbody,.bang-tep tr,.bang-tep td{display:block;width:auto}.bang-tep tr:first-child{display:none}.bang-tep tr{border-bottom:1px solid #e5e7eb;padding:6px 0}}
+
 </style>
 </head>
 <body>
@@ -516,7 +534,7 @@ var YEU_CAU = {
   nd_sxkd: [["Số hộ sản xuất, kinh doanh giỏi", "#hộ"], ["Mô hình, tổ hợp tác, hợp tác xã", "mô hình|tổ hợp tác|hợp tác xã|câu lạc bộ|liên kết|tổ hội nghề nghiệp"]],
   nd_von: [["Dư nợ hoặc vốn giải ngân", "dư nợ|giải ngân|cho vay|vay vốn|vốn"], ["Số tiền cụ thể", TIEN], ["Số hộ vay", "#(hộ|hội viên|thành viên)"]],
   nd_anSinh: [["Kết quả an sinh, hỗ trợ hội viên", "quà|hỗ trợ|công trình|thăm|tặng|đóng góp|hiến|giúp"]],
-  gs_giamSat: [["Số cuộc giám sát", "#(cuộc|chương trình|đợt)"], ["Nội dung giám sát", "giám sát (về|việc|công tác|tình hình|thực hiện|chính sách|chuyên đề|các)|nội dung"], ["Kiến nghị sau giám sát", "kiến nghị|đề xuất"]],
+  gs_giamSat: [["Số cuộc giám sát", "#(cuộc|chương trình|đợt)"], ["Nội dung giám sát", "giám sát[^.;]{0,30}(về|việc|công tác|tình hình|thực hiện|chính sách|chuyên đề)|nội dung"], ["Kiến nghị sau giám sát", "kiến nghị|đề xuất"]],
   tx_cuTri: [["Số hội nghị tiếp xúc cử tri, đối thoại", "#(hội nghị|cuộc|điểm|buổi)"], ["Số lượt cử tri, người tham dự", "#(lượt|cử tri|người)"], ["Số ý kiến, kiến nghị", "#(ý kiến|kiến nghị|nội dung)|không có (ý kiến|kiến nghị)"]],
   dv_danVan: [["Mô hình “Dân vận khéo” hoặc nắm tình hình Nhân dân", "dân vận khéo|mô hình|nắm tình hình|dư luận|tình hình nhân dân"]],
   pn_chamLo: [["Số quà, suất hỗ trợ", "#(phần|suất|lượt|bộ)"], ["Giá trị hỗ trợ", TIEN]],
@@ -551,6 +569,53 @@ var KHONG_CAN_SO = ["mt_canCu", "mt_tinhHinh", "mt_uuDiem", "mt_hanChe", "mt_ngu
     f.canSo = KHONG_CAN_SO.indexOf(k) < 0;
     f.yc = (YEU_CAU[k] || []).map(function (y) { return { t: y[0], re: new RegExp(y[1].replace(/#/g, "\\d[\\d.,]*\\s*"), "i") }; });
   });
+})();
+
+/* ==========================================================
+   TỪ KHÓA NHẬN BIẾT TỪNG MỤC khi robot đọc file báo cáo đơn vị gửi lên
+   ========================================================== */
+var KW_TT = "tuyên truyền|tập huấn|sinh hoạt chuyên đề|phổ biến|quán triệt|học tập nghị quyết|giáo dục chính trị|truyền thông";
+var KW_TC = "kết nạp|phát triển (hội viên|đoàn viên)|tổng số hội viên|tổng số đoàn viên|hiện có \\d|chi hội|chi đoàn|tổ hội|xây dựng tổ chức|củng cố|kiện toàn|hội phí|đoàn phí|sinh hoạt chi|xếp loại|giới thiệu.{0,20}(đảng|kết nạp đảng)|đảng viên mới";
+var KW_NV = "phương hướng|nhiệm vụ (trọng tâm|tháng|quý|năm|thời gian|kỳ|trong thời gian)|nhiệm vụ .{0,30}(tới|tiếp theo)|thời gian tới|kỳ tới";
+var KHOA = {
+  mt_canCu: "^(thực hiện|căn cứ|triển khai)", mt_tinhHinh: "tình hình (chung|kinh tế|tư tưởng|nhân dân)|đặc điểm tình hình|tư tưởng nhân dân|thuận lợi|khó khăn chung",
+  mt_chiDao: "công tác chỉ đạo|ban hành|hướng dẫn|triển khai|họp ban thường trực|hội nghị ủy ban|giao ban|kế hoạch số",
+  mt_toChuc: "hiệp thương|kiện toàn|công tác cán bộ|kiểm tra|thi đua|khen thưởng|bồi dưỡng|tổ chức bộ máy",
+  mt_quy: "quỹ.{0,3}vì người nghèo|quỹ cứu trợ|vận động quỹ|thu quỹ|chi quỹ|kế toán",
+  mt_cds: "chuyển đổi số|fanpage|zalo|mạng xã hội|không gian mạng|mặt trận số|tin bài|tin, bài|video",
+  mt_chiTieu: "chỉ tiêu|kết quả thực hiện nghị quyết", mt_uuDiem: "ưu điểm|kết quả nổi bật|mặt làm được|đánh giá chung",
+  mt_hanChe: "hạn chế|tồn tại|khuyết điểm|chưa đạt", mt_nguyenNhan: "nguyên nhân", mt_baiHoc: "bài học",
+  mt_kienNghi: "kiến nghị|đề xuất", mt_nhiemVu: KW_NV,
+  nd_tuyenTruyen: KW_TT, pn_tuyenTruyen: KW_TT + "|văn hóa|văn nghệ", dt_tuyenTruyen: KW_TT + "|tư tưởng|đạo đức|lối sống", ccb_tuyenTruyen: KW_TT + "|nền tảng tư tưởng|bộ đội cụ hồ",
+  nd_toChuc: KW_TC, pn_toChuc: KW_TC, dt_toChuc: KW_TC + "|hội liên hiệp thanh niên|đội thiếu niên", ccb_toChuc: KW_TC,
+  nd_sxkd: "sản xuất,? kinh doanh giỏi|sxkd|hợp tác xã|tổ hợp tác|kinh tế tập thể|mô hình|liên kết|tiêu thụ|nông sản|chuyển giao|khoa học kỹ thuật",
+  nd_von: "vốn|dư nợ|giải ngân|cho vay|ủy thác|ngân hàng chính sách|quỹ hỗ trợ nông dân|nợ quá hạn|bảo hiểm",
+  nd_anSinh: "an sinh|nông thôn mới|môi trường|chuyển đổi số|tặng quà|thăm hỏi|hiến đất|ngày công",
+  gs_giamSat: "giám sát|phản biện|góp ý xây dựng đảng|góp ý.{0,20}chính quyền", tx_cuTri: "cử tri|tiếp xúc|đối thoại", dv_danVan: "dân vận|nắm tình hình|dư luận",
+  pn_chamLo: "trẻ em|học bổng|mẹ đỡ đầu|phụ nữ (nghèo|khó khăn|đơn thân)|chăm lo|bảo trợ|hoàn cảnh khó khăn|phần quà",
+  pn_kinhTe: "phát triển kinh tế|khởi nghiệp|vốn|cho vay|dư nợ|tổ tiết kiệm|tổ vay vốn|hợp tác xã|tổ hợp tác",
+  pn_giaDinh: "gia đình|5 không|3 sạch|bình đẳng giới|bạo lực|môi trường|đường hoa|chuyển đổi số|kỹ năng số",
+  nct_hoatDong: "người cao tuổi|mừng thọ|chúc thọ|dưỡng sinh|hội viên cao tuổi",
+  dc_danToc: "tôn giáo|dân tộc|chức sắc|chức việc|cơ sở thờ tự|dân chủ ở cơ sở|thực hiện dân chủ|hương ước|quy ước|người có uy tín",
+  dc_thanhTra: "thanh tra nhân dân|giám sát đầu tư của cộng đồng|ban giám sát đầu tư", dc_tiepDan: "tiếp công dân|đơn thư|khiếu nại|tố cáo|hòa giải",
+  dt_tinhNguyen: "tình nguyện|công trình thanh niên|phần việc thanh niên|hiến máu|mùa hè xanh|chủ nhật xanh|ra quân",
+  dt_khoiNghiep: "khởi nghiệp|việc làm|hướng nghiệp|kỹ năng số|bình dân học vụ số|lập nghiệp|vay vốn|sáng tạo",
+  dt_vanHoa: "văn hóa|văn nghệ|thể thao|thiếu nhi|đội viên|an ninh trật tự|xung kích|ma túy|vui chơi",
+  pt_tuyenTruyen: "tuyên truyền|phản bác|quan điểm sai trái|thông tin xấu độc|bảo vệ nền tảng|vận động nhân dân",
+  pt_nongThon: "nông thôn mới|đô thị văn minh|môi trường|vệ sinh|chủ nhật xanh|đường hoa|hiến đất|ngày công",
+  pt_khuDanCu: "khu dân cư|ngày hội đại đoàn kết|gia đình văn hóa|ấp văn hóa|tự quản",
+  pt_vanDong: "cuộc vận động|ưu tiên dùng hàng việt|phong trào thi đua|bình dân học vụ số|ocop|điển hình tiên tiến",
+  ccb_anNinh: "an ninh|trật tự|tuần tra|hòa giải|tội phạm|ma túy|cảm hóa|nguồn tin",
+  ccb_kinhTe: "phát triển kinh tế|giảm nghèo|vốn|cho vay|dư nợ|việc làm|giúp nhau|làm giàu",
+  ccb_anSinh: "nghĩa tình đồng đội|tặng quà|thăm hỏi|an sinh|môi trường|trồng cây|sức khỏe",
+  ctd_hoatDong: "chữ thập đỏ|nhân đạo|hiến máu|cứu trợ|sơ cấp cứu|tết nhân ái",
+  as_anSinh: "an sinh|quỹ.{0,3}vì người nghèo|tặng quà|hộ nghèo|cận nghèo|học bổng|bảo hiểm y tế|cứu trợ|chăm lo tết",
+  as_nha: "nhà đại đoàn kết|nhà tình thương|nhà tạm|nhà dột nát|sinh kế|công trình dân sinh",
+  dn_doiNgoai: "đối ngoại|quốc phòng|quân sự|giao quân|nhập ngũ|biên giới|biển đảo|hậu phương quân đội|kiều bào",
+  nd_nhiemVu: KW_NV, pn_nhiemVu: KW_NV, dt_nhiemVu: KW_NV, ccb_nhiemVu: KW_NV
+};
+(function () {
+  Object.keys(FIELD_INDEX).forEach(function (k) { if (KHOA[k]) FIELD_INDEX[k].khoa = new RegExp(KHOA[k], "g"); });
 })();
 
 /* ==========================================================
@@ -1210,6 +1275,108 @@ var ENGINE = (function () {
     return out;
   }
 
+  /* ================= ROBOT ĐỌC FILE BÁO CÁO ĐƠN VỊ GỬI LÊN ================= */
+  var RE_THE_THUC = /^(ủy ban|uỷ ban|ban thường trực|ban chấp hành|ban thường vụ|cộng hòa xã hội|cộng hoà xã hội|độc lập|số:|số \d|nơi nhận|tm\.|t\/m|kt\.|chủ tịch$|phó chủ tịch|bí thư$|phó bí thư|- lưu|lưu:|lưu vt|- như trên|đảng ủy|đảng bộ|mặt trận tổ quốc việt nam$|hội nông dân việt nam$|hội liên hiệp phụ nữ việt nam$|hội cựu chiến binh việt nam$|đoàn tncs|xã trường khánh$|báo cáo$|\*+$|-{3,}$|_{3,}$)/;
+  var RE_NGAY = /, ngày \d{1,2} tháng \d{1,2} năm \d{4}$|^ngày \d{1,2} tháng \d{1,2} năm \d{4}$/;
+  var RE_MO_DAU = /báo cáo (kết quả|tình hình|sơ kết|tổng kết|công tác)[^.]{0,250}(như sau|cụ thể)[ :.]*$/;
+  var DAC_BIET = [[/hạn chế|tồn tại|khuyết điểm|yếu kém/, "mt_hanChe"], [/nguyên nhân/, "mt_nguyenNhan"], [/bài học/, "mt_baiHoc"], [/ưu điểm|đánh giá chung|đánh giá kết quả|nhận xét/, "mt_uuDiem"],
+    [/kiến nghị|đề xuất|đề nghị/, "mt_kienNghi"], [/tình hình chung|đặc điểm tình hình|bối cảnh|tình hình kinh tế/, "mt_tinhHinh"]];
+  var RE_SO_DAU = /^([IVXLC]+|\d{1,2}(\.\d{1,2})*|[a-zđ])[.)]\s+\S/i;
+  function laTieuDeDong(t) {
+    var s = t.trim(); if (!s || s.length > 150 || /[;,]$/.test(s)) return false;
+    var chu = s.replace(/[^A-Za-zÀ-ỹđĐ]/g, ""), hoaN = chu.split("").filter(function (c) { return c !== c.toLowerCase(); }).length;
+    if (chu.length > 6 && hoaN / chu.length > 0.7) return true;
+    if ((RE_SO_DAU.test(s) || /^(phần|chương) (thứ|[ivx\d])/i.test(s)) && s.length <= 120 && !/\d/.test(s.replace(RE_SO_DAU, "x").replace(/^\S+/, ""))) return true;
+    return /:$/.test(s) && s.length <= 100;
+  }
+  function diemMuc(f, tl) {
+    if (!f || !f.khoa) return 0;
+    f.khoa.lastIndex = 0; var n = 0, m;
+    while ((m = f.khoa.exec(tl))) { n++; if (n >= 6) break; if (!m[0].length) f.khoa.lastIndex++; }
+    return n;
+  }
+  /* doanVao: [{text, tieuDe}] lấy từ file Word, PDF hoặc văn bản dán vào */
+  function phanTichBaoCao(org, doanVao, cfg, kyIn) {
+    var g = null; SCHEMA.forEach(function (x) { if (x.id === org) g = x; }); if (!g) return null;
+    var ky = kyIn ? kyInfo(kyIn) : null, dsMuc = [];
+    g.sections.forEach(function (s) { s.fields.forEach(function (f) { if (!(f.L && !(ky && ky.lon))) dsMuc.push(f); }); });
+    var kNV = org === "MT" ? "mt_nhiemVu" : org.toLowerCase() + "_nhiemVu", reNV = new RegExp(KW_NV);
+    function coMuc(k) { return dsMuc.some(function (f) { return f.k === k; }); }
+    var theoMuc = {}, doan = [], ctx = null, phaNV = false;
+    function them(k, t) { (theoMuc[k] = theoMuc[k] || []).push(t); }
+    function chonMuc(tl, tieuDe) {
+      var best = null, b1 = 0;
+      dsMuc.forEach(function (f) {
+        if (f.k === kNV) return;
+        var d = diemMuc(f, tl);
+        if (!tieuDe) (f.yc || []).forEach(function (y) { if (y.re.test(tl)) d += 0.5; });
+        if (d > b1) { b1 = d; best = f.k; }
+      });
+      return { k: best, d: b1 };
+    }
+    function giao(t) {
+      var tl = t.toLowerCase(), k = null, lyDo = "";
+      if (ctx === "_bo") lyDo = "thuộc phần đánh giá, hạn chế, kiến nghị (biểu của tổ chức không có mục này)";
+      else if (phaNV) k = coMuc(kNV) ? kNV : null;
+      else {
+        var c = chonMuc(tl, false);
+        if (ctx) {
+          var dCtx = diemMuc(FIELD_INDEX[ctx], tl), dau = tl.slice(0, 60);
+          k = ctx;
+          if (c.k && c.k !== ctx) {
+            /* chủ đề nằm ngay đầu câu (vd "Phối hợp giám sát 2 cuộc...") hoặc khác hẳn tiêu đề thì chuyển mục */
+            if (diemMuc(FIELD_INDEX[c.k], dau) >= 1 && diemMuc(FIELD_INDEX[ctx], dau) === 0 && dCtx === 0) k = c.k;
+            else if (c.d >= 3 && c.d >= 2 * dCtx + 2) k = c.k;
+          }
+        }
+        else k = c.d >= 1 ? c.k : null;
+        if (!k) lyDo = "không nhận ra thuộc mục nào";
+      }
+      if (k) them(k, t);
+      doan.push({ text: t, loai: "noiDung", k: k, lyDo: lyDo });
+    }
+    (doanVao || []).forEach(function (x) {
+      var t = String(x.text || "").replace(/\s+/g, " ").trim(); if (!t) return;
+      var tl = t.toLowerCase();
+      if (x.theThuc || t.length < 400 && /cộng h[oò]a xã hội chủ nghĩa|^nơi nhận/.test(tl)) { doan.push({ text: t, loai: "theThuc" }); return; }
+      if (t.length < 100 && (RE_THE_THUC.test(tl) || RE_NGAY.test(tl)) || t.length < 200 && /^(kết quả|tình hình|sơ kết|tổng kết|báo cáo)\s.{0,140}(tháng|quý|năm)\s+[\divx]+[^.;]*$/i.test(tl) && doan.filter(function (d) { return d.loai !== "theThuc"; }).length === 0) { doan.push({ text: t, loai: "theThuc" }); return; }
+      if (t.length < 700 && RE_MO_DAU.test(tl)) {
+        var cc = t.match(/^((thực hiện|căn cứ|triển khai)[\s\S]*?),\s*(ban|ủy ban|uỷ ban|hội|đoàn|mặt trận|thường trực)/i);
+        if (cc && coMuc("mt_canCu")) them("mt_canCu", cc[1]);
+        doan.push({ text: t, loai: "moDau", k: cc && coMuc("mt_canCu") ? "mt_canCu" : null }); return;
+      }
+      var tieuDe = !!x.tieuDe || laTieuDeDong(t), than = null;
+      var m = t.match(/^(([IVXLC]+|\d{1,2}(\.\d{1,2})*|[a-zđ])[.)]\s+[^:]{3,90}):\s+(.{15,})$/i);
+      if (m) { tieuDe = true; than = m[4]; t = m[1]; tl = t.toLowerCase(); }
+      if (!tieuDe) { giao(t); return; }
+      var db = null; DAC_BIET.forEach(function (d) { if (!db && d[0].test(tl)) db = d[1]; });
+      if (reNV.test(tl)) { phaNV = true; ctx = kNV; }
+      else if (db) { phaNV = false; ctx = coMuc(db) ? db : "_bo"; }
+      else if (!phaNV) { var c = chonMuc(tl, true); ctx = c.d >= 1 ? c.k : null; }
+      doan.push({ text: t, loai: "tieuDe", k: ctx && ctx !== "_bo" ? ctx : null });
+      if (than) giao(than);
+    });
+    var ketQua = {}; Object.keys(theoMuc).forEach(function (k) { ketQua[k] = theoMuc[k].join("\n"); });
+    var toanVan = doan.map(function (d) { return d.text; }).join("\n");
+    return { org: org, theoMuc: ketQua, doan: doan, dg: danhGiaToChuc(org, ketQua, cfg, kyIn),
+      khongXep: doan.filter(function (d) { return d.loai === "noiDung" && !d.k; }), riengTu: kiemRiengTu(toanVan),
+      soDoan: doan.filter(function (d) { return d.loai === "noiDung"; }).length };
+  }
+  /* tách văn bản thuần (dán vào, file .txt, PDF) thành các đoạn */
+  function tachVanBan(text, ghep) {
+    var dong = String(text || "").replace(/\r/g, "").split(/\n/), ra = [], dang = "";
+    if (!ghep) { dong.forEach(function (l) { var t = l.trim(); if (t) ra.push({ text: t }); }); return ra; }
+    function day() { if (dang.trim()) ra.push({ text: dang.trim() }); dang = ""; }
+    dong.forEach(function (l) {
+      var t = l.trim();
+      if (!t) { day(); return; }
+      var moi = RE_SO_DAU.test(t) || /^[-+•*–]\s/.test(t) || laTieuDeDong(t) || !dang || /[.:;!?]$/.test(dang.trim()) || RE_NGAY.test(dang.trim().toLowerCase()) || RE_THE_THUC.test(t.toLowerCase());
+      if (moi) { day(); dang = t; if (laTieuDeDong(t)) day(); } else dang += " " + t;
+    });
+    day();
+    return ra;
+  }
+
   /* ================= GỘP NỘI DUNG CÁC THÁNG ================= */
   function congDon(dsThang) {
     /* dsThang: mảng {thang, values} đã sắp xếp tăng dần theo tháng */
@@ -1255,7 +1422,7 @@ var ENGINE = (function () {
 
   return {
     congDon: congDon, tachDoan: tachDoan, boCho: boCho, chuanSo: chuanSo,
-    danhGiaMuc: danhGiaMuc, danhGiaToChuc: danhGiaToChuc, khongPhatSinh: khongPhatSinh,
+    danhGiaMuc: danhGiaMuc, danhGiaToChuc: danhGiaToChuc, khongPhatSinh: khongPhatSinh, phanTichBaoCao: phanTichBaoCao, tachVanBan: tachVanBan,
     viet: viet, kiemTra: kiemTra, tuSua: tuSua, quyTac: quyTac, kyInfo: kyInfo,
     toNum: toNum, fmtNum: fmtNum, parseVN: parseVN, bocTach: bocTach, cauLenhAI: cauLenhAI, anDanh: anDanh, tenToChuc: tenToChuc, LA_MA: LA_MA
   };
@@ -1550,6 +1717,7 @@ var DOCX = (function () {
       el("div", { class: "mo-ta", html: "Mỗi mục có <b>đoạn nêu yêu cầu báo cáo</b>, bên dưới là <b>khung để đơn vị tự viết đoạn trả lời</b>, nêu rõ việc đã làm kèm số liệu cụ thể. Bấm <b>Gợi ý cách viết</b> để xem mẫu câu, có thể chép vào khung rồi điền số. Robot tự đánh giá từng mục (<span class='nhan ok'>Đạt</span> <span class='nhan cb'>Chưa đạt</span> <span class='nhan'>Chưa viết</span>) và nêu rõ còn thiếu ý nào; mục nào trong kỳ không có hoạt động thì bấm <b>Trong kỳ không phát sinh</b>. Máy tự lưu." +
         (lon ? "" : " <i>Một số mục chỉ dùng cho báo cáo 6 tháng, 9 tháng, năm đang được ẩn.</i>") })
     ]));
+    root.appendChild(veTepBC(g, r));
     var soCau = 0;
     g.sections.forEach(function (s, si) {
       if (s.L && !lon) return;
@@ -1751,6 +1919,281 @@ var DOCX = (function () {
     taiXuong(JSON.stringify(g, null, 1), "SoLieu_" + org + "_" + kyFile() + ".json", "application/json");
     thongBao("Đã tạo tệp. Gửi tệp này qua Zalo cho đồng chí tổng hợp.", 4000);
   }
+  /* ================= ĐỌC FILE BÁO CÁO ĐƠN VỊ TẢI LÊN ================= */
+  var TEP_CHO = {}, KQ_TEP = {}, TEP_MAY_CHU = [];
+  var MIME_TEP = { docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf: "application/pdf", txt: "text/plain" };
+  function u16(u, i) { return u[i] | (u[i + 1] << 8); }
+  function u32(u, i) { return (u[i] | (u[i + 1] << 8) | (u[i + 2] << 16) | (u[i + 3] << 24)) >>> 0; }
+  /* giải nén deflate (dự phòng khi trình duyệt không có DecompressionStream) */
+  function inflateJS(src) {
+    var d = { s: src, i: 0, tag: 0, bc: 0 }, out = [];
+    function bit() { if (!d.bc--) { d.tag = d.s[d.i++]; d.bc = 7; } var b = d.tag & 1; d.tag >>>= 1; return b; }
+    function bits(n, base) { var v = 0; for (var i = 0; i < n; i++) v |= bit() << i; return v + base; }
+    function Tree() { this.table = new Uint16Array(16); this.trans = new Uint16Array(288); }
+    function build(t, len, off, num) {
+      var i, sum, offs = new Uint16Array(16);
+      for (i = 0; i < 16; i++) t.table[i] = 0;
+      for (i = 0; i < num; i++) t.table[len[off + i]]++;
+      t.table[0] = 0;
+      for (sum = 0, i = 0; i < 16; i++) { offs[i] = sum; sum += t.table[i]; }
+      for (i = 0; i < num; i++) if (len[off + i]) t.trans[offs[len[off + i]]++] = i;
+    }
+    function sym(t) { var sum = 0, cur = 0, len = 0; do { cur = 2 * cur + bit(); ++len; sum += t.table[len]; cur -= t.table[len]; } while (cur >= 0); return t.trans[sum + cur]; }
+    var LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    var DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DE = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+    var CL = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    var fl = new Tree(), fd = new Tree(), l = new Uint8Array(288), i;
+    for (i = 0; i < 144; i++) l[i] = 8; for (; i < 256; i++) l[i] = 9; for (; i < 280; i++) l[i] = 7; for (; i < 288; i++) l[i] = 8;
+    build(fl, l, 0, 288); var l2 = new Uint8Array(30); for (i = 0; i < 30; i++) l2[i] = 5; build(fd, l2, 0, 30);
+    function block(lt, dt) {
+      for (;;) {
+        var s = sym(lt);
+        if (s === 256) return;
+        if (s < 256) out.push(s);
+        else { s -= 257; var len = bits(LE[s], LB[s]), ds = sym(dt), o = out.length - bits(DE[ds], DB[ds]); for (var k = o; k < o + len; k++) out.push(out[k]); }
+      }
+    }
+    function trees(lt, dt) {
+      var hl = bits(5, 257), hd = bits(5, 1), hc = bits(4, 4), ln = new Uint8Array(320), k;
+      for (k = 0; k < hc; k++) ln[CL[k]] = bits(3, 0);
+      var ct = new Tree(); build(ct, ln, 0, 19);
+      var ln2 = new Uint8Array(320);
+      for (var n = 0; n < hl + hd;) {
+        var s = sym(ct), r;
+        if (s === 16) { var p = ln2[n - 1]; for (r = bits(2, 3); r; --r) ln2[n++] = p; }
+        else if (s === 17) { for (r = bits(3, 3); r; --r) ln2[n++] = 0; }
+        else if (s === 18) { for (r = bits(7, 11); r; --r) ln2[n++] = 0; }
+        else ln2[n++] = s;
+      }
+      build(lt, ln2, 0, hl); build(dt, ln2, hl, hd);
+    }
+    var fin;
+    do {
+      fin = bit(); var type = bits(2, 0);
+      if (type === 0) { d.bc = 0; var len = u16(d.s, d.i); d.i += 4; for (var k = 0; k < len; k++) out.push(d.s[d.i++]); }
+      else if (type === 1) block(fl, fd);
+      else if (type === 2) { var lt = new Tree(), dt = new Tree(); trees(lt, dt); block(lt, dt); }
+      else throw new Error("File Word bị lỗi nén");
+    } while (!fin);
+    return new Uint8Array(out);
+  }
+  function giaiNen(du) {
+    if (typeof DecompressionStream !== "undefined") {
+      try {
+        var st = new Blob([du]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return new Response(st).arrayBuffer().then(function (b) { return new Uint8Array(b); }).catch(function () { return inflateJS(du); });
+      } catch (e) { }
+    }
+    return Promise.resolve().then(function () { return inflateJS(du); });
+  }
+  function moZip(buf, can) {
+    var u = new Uint8Array(buf), e = -1;
+    for (var i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (u32(u, i) === 0x06054b50) { e = i; break; }
+    if (e < 0) return Promise.reject(new Error("file không đúng định dạng Word .docx"));
+    var n = u16(u, e + 10), off = u32(u, e + 16);
+    for (var j = 0; j < n; j++) {
+      if (u32(u, off) !== 0x02014b50) break;
+      var pp = u16(u, off + 10), cs = u32(u, off + 20), nl = u16(u, off + 28), xl = u16(u, off + 30), cl = u16(u, off + 32), lo = u32(u, off + 42);
+      var ten = new TextDecoder("utf-8").decode(u.subarray(off + 46, off + 46 + nl));
+      if (ten === can) {
+        var bd = lo + 30 + u16(u, lo + 26) + u16(u, lo + 28), du = u.subarray(bd, bd + cs);
+        return pp === 0 ? Promise.resolve(du) : pp === 8 ? giaiNen(du) : Promise.reject(new Error("kiểu nén không hỗ trợ"));
+      }
+      off += 46 + nl + xl + cl;
+    }
+    return Promise.reject(new Error("không thấy nội dung văn bản trong file .docx"));
+  }
+  /* file Word .docx -> danh sách đoạn {text, tieuDe} (giữ thứ tự, đọc cả bảng) */
+  function docDocx(buf) {
+    return moZip(buf, "word/document.xml").then(function (x) {
+      var doc = new DOMParser().parseFromString(new TextDecoder("utf-8").decode(x), "application/xml");
+      var body = doc.getElementsByTagName("w:body")[0]; if (!body) throw new Error("file Word không có nội dung");
+      var ra = [];
+      function chu(p) {
+        var s = "", all = p.getElementsByTagName("*");
+        for (var i = 0; i < all.length; i++) { var n = all[i].nodeName; if (n === "w:t") s += all[i].textContent; else if (n === "w:tab" || n === "w:br" || n === "w:cr") s += " "; }
+        return s.replace(/\s+/g, " ").trim();
+      }
+      function dam(p) {
+        var rs = p.getElementsByTagName("w:r"), co = 0, dm = 0;
+        for (var i = 0; i < rs.length; i++) {
+          var ts = rs[i].getElementsByTagName("w:t"), t = ""; for (var j = 0; j < ts.length; j++) t += ts[j].textContent;
+          if (!t.trim()) continue; co++;
+          var b = rs[i].getElementsByTagName("w:b")[0];
+          if (b && !/^(0|false)$/.test(b.getAttribute("w:val") || "")) dm++;
+        }
+        return co > 0 && dm === co;
+      }
+      function kieu(p) { var ps = p.getElementsByTagName("w:pStyle")[0]; return ps ? (ps.getAttribute("w:val") || "") : ""; }
+      function con(n, ten) { var ra2 = []; for (var c = n.firstChild; c; c = c.nextSibling) if (c.nodeName === ten) ra2.push(c); return ra2; }
+      function duyet(node) {
+        for (var c = node.firstChild; c; c = c.nextSibling) {
+          if (c.nodeName === "w:p") { var t = chu(c); if (t) ra.push({ text: t, tieuDe: /heading|tieude|title|^[1-9]$/i.test(kieu(c)) || (dam(c) && t.length <= 150) }); }
+          else if (c.nodeName === "w:tbl") {
+            /* bảng: dòng đầu không có số là tiêu đề cột; mỗi dòng sau thành một câu "Tên: cột 1 ..., cột 2 ..." */
+            var dau = null;
+            con(c, "w:tr").forEach(function (tr, i) {
+              var o = con(tr, "w:tc").map(function (tc) { return con(tc, "w:p").map(chu).filter(Boolean).join(" "); });
+              if (!o.filter(Boolean).length) return;
+              var tl = o.join(" ").toLowerCase();
+              if (/cộng h[oò]a xã hội chủ nghĩa|nơi nhận|^tm\.|\stm\.|kt\.\s/.test(tl)) { ra.push({ text: o.filter(Boolean).join(" | "), bang: true, theThuc: true }); return; }
+              if (i === 0 && o.length >= 2 && !/\d/.test(tl)) { dau = o; return; }
+              var t = o[0] && o.length >= 2 ? o[0].replace(/[:\s]+$/, "") + ": " + o.slice(1).map(function (v, j) { var h = dau && dau[j + 1] ? dau[j + 1].toLowerCase() + " " : ""; return v ? h + v : ""; }).filter(Boolean).join(", ") : o.filter(Boolean).join("; ");
+              ra.push({ text: t, bang: true });
+            });
+          }
+          else if (c.nodeName === "w:sdt") { var sc = c.getElementsByTagName("w:sdtContent")[0]; if (sc) duyet(sc); }
+        }
+      }
+      duyet(body);
+      return ra;
+    });
+  }
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  function napPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise(function (ok, loi) {
+      var s = document.createElement("script"); s.src = PDFJS + "pdf.min.js";
+      s.onload = function () { if (!window.pdfjsLib) { loi(new Error("không tải được bộ đọc PDF")); return; } window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; ok(window.pdfjsLib); };
+      s.onerror = function () { loi(new Error("cần có mạng Internet để đọc file PDF; có thể gửi file Word hoặc dán nội dung báo cáo")); };
+      document.head.appendChild(s);
+    });
+  }
+  function docPdf(buf) {
+    return napPdfJs().then(function (lib) { return lib.getDocument({ data: new Uint8Array(buf) }).promise; }).then(function (pdf) {
+      var trang = []; for (var i = 1; i <= Math.min(pdf.numPages, 80); i++) trang.push(i);
+      return trang.reduce(function (p, so) {
+        return p.then(function (acc) {
+          return pdf.getPage(so).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
+            var dong = [], y = null, cur = "";
+            tc.items.forEach(function (it) {
+              var yy = Math.round(it.transform[5]);
+              if (y !== null && Math.abs(yy - y) > 2 && cur) { dong.push(cur); cur = ""; }
+              cur += it.str; y = yy;
+              if (it.hasEOL) { dong.push(cur); cur = ""; y = null; }
+            });
+            if (cur) dong.push(cur);
+            return acc.concat(dong);
+          });
+        });
+      }, Promise.resolve([]));
+    }).then(function (dong) { return ENGINE.tachVanBan(dong.join("\n"), true); });
+  }
+  function b64Buf(buf) { var u = new Uint8Array(buf), s = "", C = 0x8000; for (var i = 0; i < u.length; i += C) s += String.fromCharCode.apply(null, u.subarray(i, i + C)); return btoa(s); }
+  function canSuaMuc(x) { return x.trangThai === "chua_dat" || (x.trangThai === "chua_viet" && FIELD_INDEX[x.k].can === 2); }
+  function khoaTep(org) { return org + "|" + kyKey(); }
+  /* khung tải file trên biểu nhập liệu */
+  function veTepBC(g, r) {
+    var kq = KQ_TEP[khoaTep(g.id)];
+    var box = el("details", { class: "khung tep-bc", open: kq ? "open" : null }, [
+      el("summary", { html: "<b>📎 Tải file báo cáo của " + escH(g.ngan) + " lên để robot kiểm tra</b> <span class='goi-y'>(không bắt buộc)</span>" })
+    ]);
+    box.appendChild(el("div", { class: "mo-ta", html: "Đơn vị đã có báo cáo bằng <b>Word (.docx)</b> hoặc <b>PDF</b> thì tải lên: robot đọc file, xếp nội dung vào từng mục của biểu và <b>cảnh báo nội dung, số liệu còn thiếu cần bổ sung</b>. Bấm <b>Đưa nội dung file vào biểu</b> để chỉ cần viết thêm phần còn thiếu." + (MAY_CHU ? " Khi bấm <b>Gửi số liệu về MTTQ xã</b>, file được gửi kèm về MTTQ xã." : "") }));
+    var inp = el("input", { type: "file", accept: ".docx,.pdf,.txt,.doc", class: "o-tep" });
+    inp.addEventListener("change", function () { if (inp.files && inp.files[0]) docTepBC(inp.files[0], g.id); inp.value = ""; });
+    box.appendChild(el("div", { class: "hang tep-hang" }, [
+      el("label", { class: "nut chinh nho chon-tep" }, ["Chọn file báo cáo…", inp]),
+      el("span", { class: "goi-y", text: "Word .docx, PDF có chữ (không phải ảnh chụp, bản scan), tối đa 10 MB." })
+    ]));
+    var dan = el("textarea", { class: "o-viet o-dan", rows: 3, placeholder: "Hoặc dán toàn bộ nội dung báo cáo vào đây (sao chép từ Word, Zalo...) rồi bấm Robot kiểm tra" });
+    box.appendChild(dan);
+    box.appendChild(el("div", { class: "hang" }, [el("button", { class: "nut nho", type: "button", text: "Robot kiểm tra nội dung đã dán", onclick: function () {
+      if (dan.value.replace(/\s/g, "").length < 50) { thongBao("Hãy dán nội dung báo cáo vào khung trước."); return; }
+      xuLyTep(g.id, { ten: "nội dung dán vào", doan: ENGINE.tachVanBan(dan.value) });
+    } })]));
+    box.appendChild(el("div", { class: "kq-tep", id: "kqTep" }));
+    if (r.tepDaGui) box.appendChild(el("div", { class: "goi-y", html: "✓ Đã gửi file <b>" + escH(r.tepDaGui.ten) + "</b> về MTTQ xã lúc " + gioVN(r.tepDaGui.luc) + "." }));
+    if (kq) setTimeout(function () { veKqTep(g.id); }, 0);
+    return box;
+  }
+  function docTepBC(file, org) {
+    var ten = file.name, duoi = (ten.split(".").pop() || "").toLowerCase(), o = $("#kqTep");
+    if (file.size > 10 * 1024 * 1024) { thongBao("File quá lớn (tối đa 10 MB)."); return; }
+    if (duoi === "doc") { thongBao("File .doc (Word đời cũ) robot chưa đọc được. Mở file bằng Word, chọn Lưu thành (Save As) kiểu .docx rồi tải lên lại.", 9000); return; }
+    if (["docx", "pdf", "txt"].indexOf(duoi) < 0) { thongBao("Robot chỉ đọc được file Word .docx, PDF hoặc .txt."); return; }
+    if (o) o.innerHTML = "<div class='goi-y'>Robot đang đọc file " + escH(ten) + "…</div>";
+    file.arrayBuffer().then(function (buf) {
+      var p = duoi === "docx" ? docDocx(buf) : duoi === "pdf" ? docPdf(buf) : Promise.resolve(ENGINE.tachVanBan(new TextDecoder("utf-8").decode(buf)));
+      return p.then(function (doan) {
+        if (doan.map(function (d) { return d.text; }).join("").replace(/\s/g, "").length < 50) throw new Error(duoi === "pdf" ? "file PDF không có chữ (có thể là ảnh chụp, bản scan). Đề nghị gửi file Word hoặc dán nội dung" : "file không có nội dung chữ");
+        TEP_CHO[khoaTep(org)] = { ten: ten, mime: file.type || MIME_TEP[duoi], b64: b64Buf(buf), kichThuoc: file.size };
+        xuLyTep(org, { ten: ten, doan: doan });
+      });
+    }).catch(function (e) { var o2 = $("#kqTep"); if (o2) o2.innerHTML = "<div class='canh'>⚠ Robot chưa đọc được file: " + escH(e.message) + ".</div>"; });
+  }
+  function xuLyTep(org, tep) {
+    var kq = ENGINE.phanTichBaoCao(org, tep.doan, cfg, ky); if (!kq) return;
+    kq.ten = tep.ten; KQ_TEP[khoaTep(org)] = kq;
+    veKqTep(org);
+    var n = kq.dg.ds.filter(canSuaMuc).length;
+    thongBao(n ? "Robot cảnh báo: file còn thiếu nội dung, số liệu ở " + n + " mục. Xem chi tiết trong khung file báo cáo." : "Robot kiểm tra: file báo cáo có đủ nội dung các mục.", 6500);
+  }
+  function lyDoThieu(x) {
+    var f = FIELD_INDEX[x.k];
+    if (x.trangThai === "chua_viet") return f.can === 2 ? "File chưa có nội dung này" + ((f.yc || []).length ? "; cần nêu: " + f.yc.map(function (y) { return y.t.charAt(0).toLowerCase() + y.t.slice(1); }).join("; ") : "") : "";
+    return x.thieu.map(function (t) { return "thiếu " + t.charAt(0).toLowerCase() + t.slice(1); }).concat(x.canh.filter(function (c) { return c.muc === "canh_bao"; }).map(function (c) { return c.msg; })).join("; ");
+  }
+  function tinBoSungTep(org) {
+    var kq = KQ_TEP[khoaTep(org)]; if (!kq) return "";
+    var ds = kq.dg.ds.filter(canSuaMuc);
+    if (!ds.length) return "";
+    return "Robot kiểm tra file báo cáo “" + kq.ten + "” của " + ENGINE.tenToChuc(org) + " (kỳ " + kyTen() + "), đề nghị bổ sung:\n" +
+      ds.map(function (x) { return "- " + x.t + ": " + capFirst(lyDoThieu(x)) + "."; }).join("\n");
+  }
+  function veKqTep(org) {
+    var o = $("#kqTep"), kq = KQ_TEP[khoaTep(org)]; if (!o || !kq) return;
+    o.innerHTML = "";
+    var ds = kq.dg.ds.filter(function (x) { return x.trangThai !== "bo_qua"; }), can = ds.filter(canSuaMuc);
+    var khongCo = ds.filter(function (x) { return x.trangThai === "chua_viet" && FIELD_INDEX[x.k].can === 2; }), thieuY = ds.filter(function (x) { return x.trangThai === "chua_dat"; });
+    o.appendChild(el("div", { class: "tong-dg " + (can.length ? "chua" : "dat") }, [
+      el("b", { text: can.length ? "⚠ Robot cảnh báo: file “" + kq.ten + "” còn thiếu nội dung, số liệu cần bổ sung." : "✓ File “" + kq.ten + "” có đủ nội dung các mục." }),
+      el("span", { text: " Robot đọc " + kq.soDoan + " đoạn; " + (ds.length - ds.filter(function (x) { return x.trangThai === "chua_viet"; }).length) + "/" + ds.length + " mục có nội dung" + (thieuY.length ? "; " + thieuY.length + " mục thiếu ý, số liệu" : "") + (khongCo.length ? "; " + khongCo.length + " mục chưa có trong file" : "") + "." })
+    ]));
+    var bang = el("table", { class: "bang bang-tep" });
+    bang.appendChild(el("tr", {}, ["Mục của biểu", "Robot đánh giá", "Cần bổ sung", "Nội dung robot lấy từ file"].map(function (t) { return el("th", { text: t }); })));
+    ds.forEach(function (x) {
+      var f = FIELD_INDEX[x.k], txt = kq.theoMuc[x.k] || "";
+      var tt = x.trangThai === "dat" ? ["Đủ ý", "ok"] : x.trangThai === "chua_dat" ? ["Thiếu ý, số liệu", "cb"] : x.trangThai === "khong_ps" ? ["Không phát sinh", "kps"] : f.can === 2 ? ["Chưa có trong file", "loi"] : ["Không có (không bắt buộc)", ""];
+      var xem = el("td", { class: "tep-trich" });
+      if (txt) { xem.appendChild(el("span", { text: txt.length > 200 ? txt.slice(0, 200) + "…" : txt })); if (txt.length > 200) { var nut = el("a", { href: "#", text: " xem đủ" }); nut.addEventListener("click", function (ev) { ev.preventDefault(); xem.textContent = txt; }); xem.appendChild(nut); } }
+      bang.appendChild(el("tr", { class: canSuaMuc(x) ? "can-sua" : "" }, [el("td", { text: x.t }), el("td", {}, [el("span", { class: "nhan " + tt[1], text: tt[0] })]), el("td", { class: "tep-thieu", text: capFirst(lyDoThieu(x)) }), xem]));
+    });
+    o.appendChild(bang);
+    if (kq.riengTu.length) o.appendChild(el("div", { class: "canh" }, ["⚠ Trong file: " + kq.riengTu.join("; ") + "."]));
+    if (kq.khongXep.length) {
+      var kx = el("details", { class: "tep-kx" }, [el("summary", { text: "Robot chưa xếp " + kq.khongXep.length + " đoạn vào mục nào của biểu (bấm để xem)" })]);
+      var ul = el("ul"); kq.khongXep.slice(0, 40).forEach(function (d) { ul.appendChild(el("li", {}, [d.text.length > 220 ? d.text.slice(0, 220) + "…" : d.text, el("span", { class: "goi-y", text: " (" + d.lyDo + ")" })])); });
+      kx.appendChild(ul); o.appendChild(kx);
+    }
+    o.appendChild(el("div", { class: "hang" }, [
+      el("button", { class: "nut chinh nho", type: "button", text: "Đưa nội dung file vào biểu (chỉ điền mục còn trống)", onclick: function () { duaVaoBieu(org, false); } }),
+      el("button", { class: "nut nho", type: "button", text: "Đưa vào và thay nội dung đã viết", onclick: function () { if (confirm("Thay nội dung các mục đã viết bằng nội dung lấy từ file?")) duaVaoBieu(org, true); } }),
+      can.length ? el("button", { class: "nut nho", type: "button", text: "Sao chép danh sách cần bổ sung", onclick: function () { saoChep(tinBoSungTep(org)); thongBao("Đã sao chép danh sách cần bổ sung."); } }) : null
+    ]));
+    if (TEP_CHO[khoaTep(org)] && MAY_CHU) o.appendChild(el("div", { class: "goi-y", text: TEP_CHO[khoaTep(org)].daGui ? "✓ File đã gửi kèm về MTTQ xã." : "File “" + TEP_CHO[khoaTep(org)].ten + "” sẽ được gửi kèm khi bấm Gửi số liệu về MTTQ xã." }));
+  }
+  function duaVaoBieu(org, ghiDe) {
+    var kq = KQ_TEP[khoaTep(org)], r = rec(org), n = 0, giu = 0; if (!kq) return;
+    Object.keys(kq.theoMuc).forEach(function (k) {
+      var t = kq.theoMuc[k]; if (!t || !t.trim()) return;
+      var cu = r.values[k];
+      if (cu && String(cu).trim() && !ghiDe) { giu++; return; }
+      r.values[k] = t; n++;
+    });
+    r.capNhat = new Date().toISOString(); r.nguon = r.nguon || "nhap"; luuKho(); phien++; veNhap();
+    thongBao("Đã đưa nội dung " + n + " mục từ file vào biểu" + (giu ? "; giữ nguyên " + giu + " mục đã viết" : "") + ". Robot đánh giá lại từng mục; đồng chí bổ sung các phần còn thiếu rồi bấm Gửi.", 7000);
+  }
+  function guiTepKem(org, ma, r) {
+    var tc = TEP_CHO[khoaTep(org)];
+    if (!tc || tc.daGui || !MAY_CHU) return Promise.resolve(null);
+    var tomTat = tinBoSungTep(org);
+    return guiMayChu({ action: "guiTep", org: org, ma: ma, ky: { loai: ky.loai, so: ky.so, nam: ky.nam }, nguoiNhap: r.nguoiNhap || "", tep: { ten: tc.ten, mime: tc.mime, b64: tc.b64 }, tomTat: tomTat.slice(0, 3000) })
+      .then(function (k2) {
+        if (!k2.ok) throw new Error(k2.loi || "máy chủ không nhận file");
+        tc.daGui = true; r.tepDaGui = { ten: tc.ten, url: k2.url || "", luc: new Date().toISOString() }; luuKho();
+        return tc.ten;
+      });
+  }
   function guiSoLieu(org, nut) {
     var r = rec(org), ma = LS.get("rbc_ma_" + org, "");
     if (!Object.keys(r.values).length) { thongBao("Chưa có số liệu để gửi."); return; }
@@ -1768,6 +2211,11 @@ var DOCX = (function () {
         r.daGui = kq.capNhat; luuKho();
         var t = $("#trangThaiLuu"); if (t) t.textContent = "Đã lưu trên máy lúc " + gioVN(r.capNhat) + " · Đã gửi về MTTQ xã lúc " + gioVN(r.daGui);
         thongBao("Đã gửi số liệu " + ENGINE.tenToChuc(org) + " kỳ " + kyTen() + " về MTTQ xã" + (canSua.length ? " (còn " + canSua.length + " mục chưa đạt, robot đã báo cho đồng chí tổng hợp)" : "") + ". Có thể sửa và gửi lại bất cứ lúc nào.", 6000);
+        if (TEP_CHO[khoaTep(org)] && !TEP_CHO[khoaTep(org)].daGui) {
+          if (nut) nut.textContent = "Đang gửi file…";
+          return guiTepKem(org, ma, r).then(function (ten) { if (ten) { thongBao("Đã gửi số liệu và file “" + ten + "” về MTTQ xã.", 6000); veKqTep(org); } })
+            .catch(function (e) { thongBao("Số liệu đã gửi nhưng file chưa gửi được: " + e.message + ". Bấm Gửi lại để thử gửi file.", 7000); });
+        }
       })
       .catch(function (e) { thongBao("Chưa gửi được: " + e.message + ". Kiểm tra mạng hoặc dùng Xuất tệp.", 6000); })
       .then(function () { if (nut) { nut.disabled = false; nut.textContent = "Gửi số liệu về MTTQ xã"; } });
@@ -1797,6 +2245,7 @@ var DOCX = (function () {
         if (cu && cu.nguon === "nhap" && cu.capNhat && new Date(cu.capNhat) > new Date(b.capNhat)) return;
         kho[key][b.org] = { values: b.values || {}, nguoiNhap: b.nguoiNhap || "", capNhat: b.capNhat, nguon: "maychu" }; n++;
       });
+      TEP_MAY_CHU = kq.tep || [];
       if (kq.cauHinh) { if (kq.cauHinh.tenXa) cfg.tenXa = kq.cauHinh.tenXa; if (kq.cauHinh.soAp) cfg.soAp = Number(kq.cauHinh.soAp); if (kq.cauHinh.nguoiKy) cfg.nguoiKy = kq.cauHinh.nguoiKy; if (kq.cauHinh.noiNhan) cfg.noiNhan = kq.cauHinh.noiNhan; LS.set("rbc_cfg", cfg); }
       luuKho(); phien++; daTaiMayChu = true;
       if (!imLang) thongBao("Đã tải " + n + " bộ số liệu từ máy chủ.", 3500);
@@ -1849,6 +2298,13 @@ var DOCX = (function () {
   function thangCuaKy() {
     var i = ENGINE.kyInfo(ky); return i.thangCo || [];
   }
+  function oTep(org) {
+    var ds = TEP_MAY_CHU.filter(function (t) { return t.org === org && t.kyKey === kyKey(); });
+    if (!ds.length) return el("td", { text: "" });
+    return el("td", {}, ds.slice(-3).map(function (t) {
+      return el("div", { class: "tep-dong", title: t.tomTat || "" }, [el("a", { href: t.url, target: "_blank", rel: "noopener", text: "📎 " + t.ten }), t.tomTat ? el("span", { class: "nhan cb", text: "file còn thiếu" }) : el("span", { class: "nhan ok", text: "file đủ" })]);
+    }));
+  }
   function oDanhGia(org, r) {
     if (!r) return el("td", { text: "" });
     var dg = ENGINE.danhGiaToChuc(org, r.values, cfg, ky), canSua = dg.dem.chua_dat + dg.chuaVietBB;
@@ -1860,7 +2316,7 @@ var DOCX = (function () {
     var root = $("#tTH"); if (!root) return; root.innerHTML = "";
     var key = kyKey();
     /* bảng trạng thái */
-    var bang = el("table", { class: "bang" }, [el("tr", {}, ["Tổ chức", "Trạng thái", "Nguồn", "Người nhập", "Cập nhật", "Robot đánh giá", ""].map(function (h) { return el("th", { text: h }); }))]);
+    var bang = el("table", { class: "bang" }, [el("tr", {}, ["Tổ chức", "Trạng thái", "Nguồn", "Người nhập", "Cập nhật", "Robot đánh giá", "File đơn vị gửi", ""].map(function (h) { return el("th", { text: h }); }))]);
     var du = 0;
     SCHEMA.forEach(function (g) {
       var r = recCo(g.id), dm = demDaNhap(g.id, r ? r.values : {});
@@ -1869,7 +2325,7 @@ var DOCX = (function () {
         el("td", {}, [el("b", { style: "color:" + g.mau, text: g.ngan })]),
         el("td", {}, [el("span", { class: "nhan " + (r ? "ok" : "cb"), text: r ? "Đã có" : "Chưa có" })]),
         el("td", { text: r ? ({ nhap: "Nhập trên máy này", tep: "Tệp: " + (r.tenTep || ""), congdon: "Cộng dồn các tháng", mau: "Dữ liệu mẫu", maychu: "Máy chủ" }[r.nguon] || "") : "" }),
-        el("td", { text: r ? r.nguoiNhap || "" : "" }), el("td", { text: r ? gioVN(r.capNhat) : "" }), oDanhGia(g.id, r),
+        el("td", { text: r ? r.nguoiNhap || "" : "" }), el("td", { text: r ? gioVN(r.capNhat) : "" }), oDanhGia(g.id, r), oTep(g.id),
         el("td", {}, [el("button", { class: "nut nho", text: "Mở", onclick: function () { orgChon = g.id; LS.set("rbc_org", orgChon); moThe("tNhap"); } })])
       ]));
     });
