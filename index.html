@@ -1452,7 +1452,7 @@ const CRY = (() => {
 const APPID = 'ban-do-ho-ngheo';
 const KEY = 'bandoHoNgheo.v1', KEY2 = 'bandoHoNgheo.v2', SKEY = 'bandoHoNgheo.phien', RKEY = 'bandoHoNgheo.nho';
 const TKEY = 'bandoHoNgheo.v3.phien', CKEY = 'bandoHoNgheo.v3.dulieu', OKEY = 'bandoHoNgheo.v3.chogui', PKEY = 'bandoHoNgheo.v3.tuychon', AKEY = 'bandoHoNgheo.v3.maychu', UKEY = 'bandoHoNgheo.v3.ten';
-const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.08d';
+const IDLE_MS = 30 * 60 * 1000, ITER = 60000, APPVER = '2026.12.10a';
 /* Địa chỉ máy chủ Google Apps Script (URL ứng dụng web, kết thúc bằng /exec) */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzd9TrJk7gnd7A55q9cL_icH7Nj0Ff30bMP8G8ahlq6tvS4hU0vfbB74VTcu9d1mnLR/exec';
 const YEAR = new Date().getFullYear();
@@ -1599,7 +1599,7 @@ const htOf = x => x.hinhThuc === 'nha' && htDoan(x.noiDung) === 'suanha' ? 'suan
 const blankSync = () => ({ changed: {}, base: {}, lastSentAt: null, packageAt: null });
 function toNum(v) { if (v == null || v === '') return null; if (typeof v === 'number') return Number.isFinite(v) ? v : null; const n = Number(String(v).trim().replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : null; }
 function toMoney(v) { if (v == null || v === '') return null; if (typeof v === 'number') return Number.isFinite(v) ? v : null; let s = String(v).trim().replace(/\s|đ|vnd|đồng/gi, ''); if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, ''); else s = s.replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? n : null; }
-function toYear(v) { if (v == null || v === '') return null; if (v instanceof Date) return v.getFullYear(); if (typeof v === 'number') return v > 1800 && v < 2200 ? Math.round(v) : null; const m = String(v).match(/(\d{4})/); return m ? +m[1] : null; }
+function toYear(v) { if (v == null || v === '') return null; if (v instanceof Date) return v.getFullYear(); if (typeof v === 'number') return v > 1800 && v < 2200 ? Math.round(v) : null; const m = String(v).replace(/\s+/g, '').match(/(\d{4})/); return m ? +m[1] : null; }
 const toBool = (v, dflt) => { if (v == null || v === '') return dflt; if (typeof v === 'boolean') return v; const n = norm(v); if (['x','co','yes','1','true','dung','v'].includes(n)) return true; if (['khong','no','0','false','k'].includes(n)) return false; return dflt; };
 const arrStr = v => Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : (v ? String(v).split(/[;\n]+/).map(x => x.trim()).filter(Boolean) : []);
 function parseLoai(v) {
@@ -3699,7 +3699,10 @@ async function buildWorkbook(list, { template = false } = {}) {
   return wb;
 }
 /* Khóa so khớp họ tên: bỏ dấu, chữ thường, gộp khoảng trắng thừa */
-const nameKey = s => norm(s).replace(/\s+/g, ' ');
+const TONE_CU = [['oà','òa'],['oá','óa'],['oả','ỏa'],['oã','õa'],['oạ','ọa'],['oè','òe'],['oé','óe'],['oẻ','ỏe'],['oẽ','õe'],['oẹ','ọe'],['uỳ','ùy'],['uý','úy'],['uỷ','ủy'],['uỹ','ũy'],['uỵ','ụy']];
+const nameKey = s => { let t = String(s ?? '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(); for (const [a, b] of TONE_CU) t = t.split(a).join(b); return t; };
+/* So tên bỏ dấu — chỉ dùng khi năm sinh chủ hộ khớp (để nhận ra hộ đã có dù gõ sai dấu) */
+const nameLoose = s => norm(s).replace(/\s+/g, ' ');
 /* Năm sinh của chủ hộ — để phân biệt hai người trùng họ tên trong cùng ấp */
 const nsChuHo = h => { const tv = (h && h.thanhVien) || [], c = tv.find(m => norm(m.quanHe) === 'chu ho') || tv.find(m => nameKey(m.hoTen) === nameKey(h.chuHo)); return c && c.namSinh ? String(c.namSinh) : ''; };
 /* Trong các bản trùng, giữ bản đã định vị, có nhiều thông tin hơn, tạo sớm hơn */
@@ -3759,7 +3762,7 @@ async function raSoatDlg() {
   const noAp = pick.ap === '*' ? S.households.filter(h => !h.ap) : [];
   /* Chủ hộ trùng tên với thành viên (không phải chủ hộ) của hộ khác cùng ấp */
   const mem = new Map(); S.households.forEach(h => h.thanhVien.forEach(m => { const k = nameKey(m.hoTen); if (k && norm(m.quanHe) !== 'chu ho' && k !== nameKey(h.chuHo)) { const kk = k + '|' + (h.ap || ''); if (!mem.has(kk)) mem.set(kk, { h, m }); } }));
-  const tach = list.map(h => ({ h, y: mem.get(nameKey(h.chuHo) + '|' + (h.ap || '')) })).filter(x => x.y && x.y.h.id !== x.h.id);
+  const tach = list.map(h => ({ h, y: mem.get(nameKey(h.chuHo) + '|' + (h.ap || '')) })).filter(x => x.y && x.y.h.id !== x.h.id && !(x.y.m.namSinh && nsChuHo(x.h) && String(x.y.m.namSinh) !== nsChuHo(x.h)));
   /* Hộ 1 người, cùng họ với hộ liền trước (theo mã hộ) trong cùng lần nhập file — dấu hiệu thành viên bị tách nhầm */
   const ho = h => nameKey(h.chuHo).split(' ')[0] || '', daCo = new Set([...dupG.flat(), ...tach.map(x => x.h)].map(h => h.id)), le = [];
   const lo = {}; S.households.forEach(h => { if (h.createdAt) lo[h.createdAt] = (lo[h.createdAt] || 0) + 1; });   /* lần nhập file: nhiều hộ cùng thời điểm tạo */
@@ -3992,8 +3995,12 @@ async function applyImport(incoming, source) {
   const findEx = h => {
     if (h.maHo) return S.households.find(x => norm(x.maHo) === norm(h.maHo)) || null;
     let c = S.households.filter(x => exKey(x) === exKey(h));
-    if (!c.length && h.ap) { const ns = nsChuHo(h); c = S.households.filter(x => !x.ap && nameKey(x.chuHo) === nameKey(h.chuHo) && (!ns || nsChuHo(x) === ns)); return c.length ? banTot(c) : null; }
-    if (!c.length) return null;
+    if (!c.length) {   /* không khớp đúng từng dấu: thử hộ cũ chưa ghi ấp, hoặc gõ khác dấu — chỉ nhận khi năm sinh chủ hộ trùng */
+      const ns = nsChuHo(h);
+      if (!ns) { if (!h.ap) return null; const c2 = S.households.filter(x => !x.ap && nameKey(x.chuHo) === nameKey(h.chuHo)); return c2.length ? banTot(c2) : null; }
+      const c2 = S.households.filter(x => nsChuHo(x) === ns && nameLoose(x.chuHo) === nameLoose(h.chuHo) && (!x.ap || nameKey(x.ap) === nameKey(h.ap)));
+      return c2.length ? banTot(c2) : null;
+    }
     if (inCnt[exKey(h)] > 1 || c.length > 1) { const ns = nsChuHo(h);
       if (ns) c = c.filter(x => nsChuHo(x) === ns); else if (inCnt[exKey(h)] > 1) return null;
       if (!c.length) return null; }
@@ -4012,11 +4019,11 @@ async function applyImport(incoming, source) {
   /* Những chỗ nên xem lại trước khi nhập */
   const warn = [], lab = h => `${h._r ? `Dòng ${h._r}: ` : ''}<b>${esc(h.chuHo)}</b>${h.ap ? ` (${esc(h.ap)})` : ''}`;
   if (incoming.anyCH) incoming.forEach(h => { if (h._why === 'stt') warn.push(`${lab(h)} — không ghi quan hệ “Chủ hộ” nhưng có STT hoặc phân loại, nên được tính là <b>một hộ riêng</b>.`); });
-  { const g = {}; incoming.forEach(h => (g[exKey(h)] = g[exKey(h)] || []).push(h)); Object.values(g).filter(a => a.length > 1).forEach(a => { const ns = a.map(nsChuHo), khac = ns.every(Boolean) && new Set(ns).size === a.length;
-      warn.push(`<b>${esc(a[0].chuHo)}</b>${a[0].ap ? ` (${esc(a[0].ap)})` : ''} — tên chủ hộ <b>lặp ${a.length} lần</b> trong file${a.some(h => h._r) ? ` (dòng ${a.map(h => h._r).filter(Boolean).join(', ')})` : ''}${khac ? `; năm sinh khác nhau (${ns.join(', ')}) nên được coi là ${a.length} người khác nhau — không sao` : '; <b>chưa phân biệt được</b>, hãy ghi năm sinh chủ hộ'}.`); }); }
+  { const g = {}; incoming.forEach(h => (g[exKey(h)] = g[exKey(h)] || []).push(h)); Object.values(g).filter(a => a.length > 1).forEach(a => { const ns = a.map(nsChuHo); if (ns.every(Boolean) && new Set(ns).size === a.length) return;   /* khác năm sinh: người khác nhau, không cần báo */
+      warn.push(`<b>${esc(a[0].chuHo)}</b>${a[0].ap ? ` (${esc(a[0].ap)})` : ''} — tên chủ hộ <b>lặp ${a.length} lần</b> trong file${a.some(h => h._r) ? ` (dòng ${a.map(h => h._r).filter(Boolean).join(', ')})` : ''} mà ${ns.every(Boolean) ? 'năm sinh cũng giống nhau' : 'chưa ghi đủ năm sinh chủ hộ'} — có thể ghi trùng một hộ.`); }); }
   incoming.forEach(h => { const thieu = [!h.ap && apl(), h._loaiFile === '' && !kemOf(h).length && 'phân loại'].filter(Boolean); if (thieu.length) warn.push(`${lab(h)} — chưa ghi ${thieu.join(', ')}.`); });
-  { const mem = new Map(); incoming.forEach(h => h.thanhVien.forEach(m => { const k = nameKey(m.hoTen); if (k && norm(m.quanHe) !== 'chu ho' && k !== nameKey(h.chuHo)) { const kk = k + '|' + nameKey(h.ap); if (!mem.has(kk)) mem.set(kk, h); } }));
-    incoming.forEach(h => { const y = mem.get(nameKey(h.chuHo) + '|' + nameKey(h.ap)); if (y && y !== h) warn.push(`${lab(h)} — trùng tên với một thành viên của hộ <b>${esc(y.chuHo)}</b>${y._r ? ` (dòng ${y._r})` : ''}; có thể là thành viên bị tách thành hộ riêng.`); }); }
+  { const mem = new Map(); incoming.forEach(h => h.thanhVien.forEach(m => { const k = nameKey(m.hoTen); if (k && norm(m.quanHe) !== 'chu ho' && k !== nameKey(h.chuHo)) { const kk = k + '|' + nameKey(h.ap); if (!mem.has(kk)) mem.set(kk, { h, ns: m.namSinh ? String(m.namSinh) : '' }); } }));
+    incoming.forEach(h => { const t = mem.get(nameKey(h.chuHo) + '|' + nameKey(h.ap)), y = t && t.h, ns = nsChuHo(h); if (t && ns && t.ns && ns !== t.ns) return; if (y && y !== h) warn.push(`${lab(h)} — trùng tên với một thành viên của hộ <b>${esc(y.chuHo)}</b>${y._r ? ` (dòng ${y._r})` : ''}; có thể là thành viên bị tách thành hộ riêng.`); }); }
   const warnHtml = warn.length ? `<div class="banner warn" style="margin:0 0 6px;display:block"><b>Nên xem lại ${warn.length} chỗ trong file trước khi nhập:</b><ul class="small" style="margin:6px 0 0;padding-left:18px;max-height:200px;overflow:auto">${warn.slice(0, 60).map(w => `<li>${w}</li>`).join('')}${warn.length > 60 ? `<li>… và ${warn.length - 60} chỗ khác</li>` : ''}</ul></div>` : '';
   const mode = await dialog('Nhập dữ liệu', `<p style="margin-top:0">File ${esc(source)} có <b>${n}</b> hộ${dupIn ? `, trong đó <b>${dupIn}</b> hộ đã có trong ứng dụng` : ''}.</p>
     ${apTbl}${warnHtml}
